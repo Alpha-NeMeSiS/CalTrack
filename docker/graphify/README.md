@@ -30,6 +30,14 @@ Toutes les commandes se lancent **à la racine de CalTrack**.
    GRAPHIFY_API_KEY=remplace-moi-par-une-longue-chaine
    ```
 
+   > **Mot de passe : uniquement des lettres, des chiffres, `-` ou `_`.**
+   > Pas de `$`, `!`, `"`, `'` ni d'espace. Docker Compose lit `$abc` dans le
+   > `.env` comme une variable (vide) et la supprime du mot de passe : le
+   > message `The "abc" variable is not set` le signale. PowerShell fait de
+   > même entre guillemets doubles.
+   >
+   > Ne colle jamais ce mot de passe dans un chat, une issue ou un commit.
+
    Sous Linux uniquement, ajouter aussi `UID=` et `GID=` (valeurs de `id -u`
    et `id -g`) pour que le graphe soit écrit avec ton utilisateur.
 
@@ -48,13 +56,32 @@ Toutes les commandes se lancent **à la racine de CalTrack**.
    docker compose -f docker/graphify/compose.yml up -d mcp
    ```
 
-4. Brancher Claude Code (remplacer `TA_CLE` par le mot de passe du `.env`) :
+4. Brancher Claude Code (remplacer `TA_CLE` par le mot de passe du `.env`).
+   Garder les **apostrophes** `'...'` : PowerShell ne touche pas à leur
+   contenu.
 
    ```bash
-   claude mcp add --transport http graphify http://127.0.0.1:8080/mcp --header "x-api-key: TA_CLE"
+   claude mcp add --transport http graphify http://127.0.0.1:8080/mcp --header 'x-api-key: TA_CLE'
    ```
 
    Vérifier avec `claude mcp list` : `graphify` doit apparaître comme connecté.
+
+## Changer le mot de passe
+
+1. Modifier `docker/graphify/.env`.
+2. Redémarrer le serveur (il relit le `.env`) :
+
+   ```bash
+   docker compose -f docker/graphify/compose.yml up -d mcp
+   ```
+
+3. Remplacer la connexion dans Claude Code :
+
+   ```bash
+   claude mcp remove graphify
+   ```
+
+   puis relancer la commande `claude mcp add` de l'étape 4.
 
 ## Au quotidien
 

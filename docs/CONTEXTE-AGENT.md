@@ -238,10 +238,10 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). Le
   passage de la production en 2.4.0 n'a pas été vérifié dans la session du
   29/11.
-- PR en cours : outil local **graphify** (`docker/graphify/`), carte du code
-  servie en MCP à Claude Code sur le PC de l'utilisateur (Docker Desktop sous
-  Windows). Documentation seulement, sans changement de version, donc sans
-  déploiement. Le `graphify-out/` généré est ignoré par Git.
+- Outil local **graphify** (`docker/graphify/`) fusionné (PR #67) et en
+  marche sur le PC de l'utilisateur (Docker Desktop sous Windows, Claude Code
+  connecté). PR en cours : consigne sur le mot de passe dans son README
+  (documentation seulement, sans changement de version).
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
@@ -420,6 +420,9 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   `pip` dans un build échoue sur le certificat du proxy (ajouter
   `/root/.ccr/ca-bundle.crt` dans une copie de test du Dockerfile), et Docker
   Hub peut répondre 429. Ces soucis n'existent pas sur le PC de l'utilisateur.
+- **Mot de passe graphify** : un `$` dans `docker/graphify/.env` est lu comme
+  une variable par Docker Compose (et par PowerShell entre guillemets doubles).
+  Lettres et chiffres seulement, apostrophes dans `claude mcp add`.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
