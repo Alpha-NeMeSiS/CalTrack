@@ -108,6 +108,12 @@ Les hooks relancent l'extraction **en arrière-plan** :
 Git rend la main tout de suite. Si Docker n'est pas lancé, les hooks ne font
 rien. Le résultat de la dernière mise à jour est dans `graphify-out/hook.log`.
 
+Une seule mise à jour tourne à la fois : un hook ne lance rien si un conteneur
+`extract` est déjà en marche. Si tu fermes le terminal pendant une mise à jour,
+Windows coupe le script avant qu'il retire son verrou (`graphify-out/.hook.lock`).
+Le hook suivant retire ce verrou tout seul : aucune extraction en marche, et un
+verrou de plus d'une minute.
+
 Installation, une fois, à la racine de CalTrack (PowerShell) :
 
 ```bash

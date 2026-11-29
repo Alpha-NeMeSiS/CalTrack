@@ -40,8 +40,8 @@ export default tseslint.config(
   },
   {
     // Audit A-22 : ces fichiers ne tournent pas dans un navigateur.
-    // backend/netlify : Node ; backend/supabase/functions : Deno.
-    files: ['backend/**/*.ts', 'scripts/**/*.ts', '*.config.ts', '*.config.js'],
+    // backend/netlify et docker (tests des outils locaux) : Node ; backend/supabase/functions : Deno.
+    files: ['backend/**/*.ts', 'docker/**/*.ts', 'scripts/**/*.ts', '*.config.ts', '*.config.js'],
     languageOptions: { globals: globals.node },
   }
 );

@@ -251,7 +251,10 @@ Le détail est dans `CHANGELOG.md`.
   environ, et le serveur MCP l'a rechargée seul. Journal de la dernière mise à
   jour : `graphify-out/hook.log`. La copie doit se faire une fois le dossier
   `docker/graphify/hooks/` présent dans la branche locale (sinon `Copy-Item`
-  ne copie rien).
+  ne copie rien). Les hooks appellent `refresh-graph.sh` depuis la copie de
+  travail : une modification de ce script n'oblige pas à les recopier.
+  Testé par `docker/graphify/hooks/refresh-graph.test.ts` (faux `docker` dans
+  le PATH).
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
@@ -465,6 +468,15 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
     Playwright 1.63). À refaire après une mise à jour de Playwright.
   Avec ces correctifs, les cinq vérifications passent sous Windows (dont les
   64 tests axe) ; la CI (Linux, Node 22) reste la référence.
+- **Verrou des hooks graphify** : si le terminal est fermé pendant une mise à
+  jour, Windows coupe la tâche de fond. Après la fermeture, elle ne peut plus
+  lancer de programme externe, donc `rmdir` du verrou
+  `graphify-out/.hook.lock` ne s'exécute jamais (le journal montre pourtant
+  « fin (code 0) »). Avant le correctif du 29/11, ce verrou bloquait toutes les
+  mises à jour suivantes. Désormais, `refresh-graph.sh` ne lance rien si un
+  conteneur `extract` tourne, et retire un verrou de plus d'une minute sinon.
+  Pour reproduire : console masquée (`Start-Process -WindowStyle Hidden`) qui
+  lance le script, puis `Stop-Process` sur son `conhost.exe`.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 

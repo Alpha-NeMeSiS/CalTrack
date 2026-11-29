@@ -18,7 +18,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./frontend/test/setup.ts'],
-    include: ['frontend/**/*.test.{ts,tsx}', 'backend/netlify/**/*.test.ts', 'backend/supabase/functions/**/*.test.ts'],
+    include: ['frontend/**/*.test.{ts,tsx}', 'backend/netlify/**/*.test.ts', 'backend/supabase/functions/**/*.test.ts', 'docker/**/*.test.ts'],
     // Valeurs factices : frontend/shared/supabase.ts lève une erreur si elles manquent.
     // Les tests ne contactent jamais Supabase (le client est mocké).
     env: {
