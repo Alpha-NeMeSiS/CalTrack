@@ -252,7 +252,7 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 94 fichiers et 1014 tests Vitest, 64 tests Playwright, 173 vérifications
+- Tests : 95 fichiers et 1016 tests Vitest, 64 tests Playwright, 173 vérifications
   SQL, tous verts en CI (Linux, Node 22). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
 
@@ -441,14 +441,17 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
     trouvait `avatar.ts`, et typecheck, tests et build cassaient. Le test
     `frontend/test/fileNames.test.ts` l'interdit désormais (les fonctions
     d'identité sont dans `features/profile/identity.ts`) ;
-  - Node 26 est installé (la CI et `.nvmrc` sont en 22) : son `localStorage`
-    intégré masque celui de jsdom, d'où des `localStorage.clear()` en échec
-    (thème, préférences, ajustement des calories) ;
-  - les tests de `ignore-build.sh` échouent sur un `EPERM` en supprimant leur
-    dossier temporaire ;
+  - Node 26 est installé (la CI et `.nvmrc` sont en 22). Node 25+ ajoute un
+    `localStorage` global (`undefined` sans `--localstorage-file`) que Vitest
+    1.6 ne remplace pas par celui de jsdom : `frontend/test/setup.ts` remet le
+    stockage de jsdom (test `frontend/test/storage.test.ts`) ;
+  - `bash` désigne le lanceur WSL (`System32\bash.exe`), qui ne lance pas les
+    scripts et bloque leur dossier (`EPERM`) : `ignore-build.test.ts` prend le
+    bash de Git for Windows (`git --exec-path` → `…/Git/bin/bash.exe`) ;
   - le navigateur de Playwright n'est pas installé : `test:a11y` ne démarre
     pas. Ne pas lancer `playwright install` sans l'accord de l'utilisateur.
-  Ces échecs ne viennent pas du code : la CI (Linux, Node 22) fait foi.
+  Avec ces correctifs, lint, typecheck, `npm test` et build passent sous
+  Windows ; la CI (Linux, Node 22) reste la référence.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
