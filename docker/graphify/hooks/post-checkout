@@ -1,0 +1,5 @@
+#!/bin/sh
+# Hook graphify : met à jour la carte du code (voir docker/graphify/README.md)
+# $3 = 1 pour un changement de branche, 0 pour un simple fichier.
+[ "$3" = "1" ] || exit 0
+exec sh docker/graphify/hooks/refresh-graph.sh post-checkout

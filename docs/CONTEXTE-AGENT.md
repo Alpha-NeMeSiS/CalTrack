@@ -243,6 +243,10 @@ Le détail est dans `CHANGELOG.md`.
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
   remise à jour (voir § 9) : Claude Code est connecté, le graphe compte
   1 656 nœuds et 4 252 liens.
+- Hooks Git optionnels pour graphify (`docker/graphify/hooks/`) : après un
+  commit, un merge ou un changement de branche, ils relancent l'extraction en
+  arrière-plan, et ne font rien si Docker est arrêté. L'utilisateur les installe
+  en les copiant dans `.git/hooks/` (voir le README de graphify).
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »

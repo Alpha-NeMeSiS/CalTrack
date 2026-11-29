@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hook graphify : met à jour la carte du code (voir docker/graphify/README.md)
+exec sh docker/graphify/hooks/refresh-graph.sh post-merge

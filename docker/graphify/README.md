@@ -87,6 +87,7 @@ Toutes les commandes se lancent **à la racine de CalTrack**.
 
 - Après des changements de code, relancer l'étape 2. Le serveur recharge la
   carte tout seul.
+- Ou laisser les hooks Git le faire tout seuls (voir ci-dessous).
 - Arrêter le serveur :
 
   ```bash
@@ -95,6 +96,34 @@ Toutes les commandes se lancent **à la racine de CalTrack**.
 
 - Sous Windows, pour rendre la RAM : quitter Docker Desktop (icône baleine →
   Quit), puis `wsl --shutdown` dans PowerShell.
+
+## Mise à jour automatique (hooks Git, optionnel)
+
+Les hooks relancent l'extraction **en arrière-plan** :
+
+- après chaque commit ;
+- après un `git pull` ou un merge ;
+- après un changement de branche.
+
+Git rend la main tout de suite. Si Docker n'est pas lancé, les hooks ne font
+rien. Le résultat de la dernière mise à jour est dans `graphify-out/hook.log`.
+
+Installation, une fois, à la racine de CalTrack (PowerShell) :
+
+```bash
+Copy-Item docker/graphify/hooks/post-* .git/hooks/
+```
+
+Sous Linux ou macOS : `cp docker/graphify/hooks/post-* .git/hooks/`.
+
+Désinstallation :
+
+```bash
+Remove-Item .git/hooks/post-commit, .git/hooks/post-merge, .git/hooks/post-checkout
+```
+
+Les hooks ne sont pas actifs tant qu'on ne les a pas copiés : Git n'exécute
+jamais un hook venu du dépôt de lui-même.
 
 ## Outils donnés à Claude
 
