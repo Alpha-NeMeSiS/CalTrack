@@ -14,6 +14,19 @@ const SCRIPT = resolve(__dirname, '../ignore-build.sh');
 const SKIP = 0;
 const BUILD = 1;
 
+/**
+ * bash qui lance le script. Sous Windows, « bash » désigne souvent le lanceur
+ * WSL (System32\bash.exe), qui ne lance pas le script et bloque le dossier
+ * temporaire : on prend celui de Git for Windows, rangé à côté de git.
+ */
+function findBash(): string {
+  if (process.platform !== 'win32') return 'bash';
+  const gitCore = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(); // …/Git/<mingw64|ucrt64>/libexec/git-core
+  return resolve(gitCore, '../../../bin/bash.exe');
+}
+
+const BASH = findBash();
+
 let repo: string;
 
 function git(...args: string[]) {
@@ -37,7 +50,7 @@ function commitCode(message = 'refactor: rangement') {
 }
 
 function run(env: Record<string, string | undefined>) {
-  const result = spawnSync('bash', [SCRIPT], {
+  const result = spawnSync(BASH, [SCRIPT], {
     cwd: repo,
     encoding: 'utf8',
     env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
