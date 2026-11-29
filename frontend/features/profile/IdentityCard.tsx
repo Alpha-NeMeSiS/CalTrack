@@ -4,7 +4,7 @@ import { Camera, Save, Trash2 } from 'lucide-react';
 import { supabase } from '../../shared/supabase';
 import { useAuth } from '../../app/contexts/useAuth';
 import { removeProfilePhoto, uploadProfilePhoto } from './profilePhoto.service';
-import { getDisplayName } from './avatar';
+import { getDisplayName } from './identity';
 import { Avatar } from './Avatar';
 
 export const NAME_MAX_LENGTH = 50;

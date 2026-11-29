@@ -248,8 +248,9 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 93 fichiers et 1013 tests Vitest, 64 tests Playwright, 173 vérifications
-  SQL, tous verts.
+- Tests : 94 fichiers et 1014 tests Vitest, 64 tests Playwright, 173 vérifications
+  SQL, tous verts en CI (Linux, Node 22). Sur le PC Windows de l'utilisateur,
+  voir § 9 « Vérifications sur le PC Windows ».
 
 ## 8. À faire
 
@@ -429,6 +430,21 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   dans `~/.claude.json` n'est plus celle du `.env`. Refaire `claude mcp remove`
   puis `claude mcp add` (README, « Changer le mot de passe »), puis
   « Reconnect » dans `/mcp` ou nouvelle session.
+- **Vérifications sur le PC Windows** (sessions Claude Code locales) :
+  - `node_modules` peut manquer : lancer `npm ci` d'abord ;
+  - deux fichiers d'un même dossier ne doivent pas avoir le même nom à la
+    casse près (`Avatar.tsx` et `avatar.ts`) : sous Windows, `import './Avatar'`
+    trouvait `avatar.ts`, et typecheck, tests et build cassaient. Le test
+    `frontend/test/fileNames.test.ts` l'interdit désormais (les fonctions
+    d'identité sont dans `features/profile/identity.ts`) ;
+  - Node 26 est installé (la CI et `.nvmrc` sont en 22) : son `localStorage`
+    intégré masque celui de jsdom, d'où des `localStorage.clear()` en échec
+    (thème, préférences, ajustement des calories) ;
+  - les tests de `ignore-build.sh` échouent sur un `EPERM` en supprimant leur
+    dossier temporaire ;
+  - le navigateur de Playwright n'est pas installé : `test:a11y` ne démarre
+    pas. Ne pas lancer `playwright install` sans l'accord de l'utilisateur.
+  Ces échecs ne viennent pas du code : la CI (Linux, Node 22) fait foi.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 

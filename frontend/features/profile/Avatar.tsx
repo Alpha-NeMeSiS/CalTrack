@@ -1,6 +1,6 @@
 // Avatar : photo de profil, sinon initiales sur fond vert foncé (contraste AA).
 import { useState } from 'react';
-import { getInitials, IdentityLike } from './avatar';
+import { getInitials, IdentityLike } from './identity';
 import { useProfilePhotoUrl } from './useProfilePhotoUrl';
 
 interface AvatarProps {

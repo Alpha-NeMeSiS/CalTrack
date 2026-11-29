@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getAvatarInitial, getDisplayName, getInitials } from './avatar';
+import { getAvatarInitial, getDisplayName, getInitials } from './identity';
 
-describe('avatar', () => {
+describe('identité affichée', () => {
   it('utilise prénom et nom, sinon l’email', () => {
     expect(getInitials({ email: 'eva@example.com', first_name: 'éva', last_name: 'Durand' })).toBe('ÉD');
     expect(getInitials({ email: 'eva@example.com', first_name: 'Eva', last_name: null })).toBe('E');
