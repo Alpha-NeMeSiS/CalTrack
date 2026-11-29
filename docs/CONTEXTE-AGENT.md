@@ -448,10 +448,18 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   - `bash` désigne le lanceur WSL (`System32\bash.exe`), qui ne lance pas les
     scripts et bloque leur dossier (`EPERM`) : `ignore-build.test.ts` prend le
     bash de Git for Windows (`git --exec-path` → `…/Git/bin/bash.exe`) ;
-  - le navigateur de Playwright n'est pas installé : `test:a11y` ne démarre
-    pas. Ne pas lancer `playwright install` sans l'accord de l'utilisateur.
-  Avec ces correctifs, lint, typecheck, `npm test` et build passent sous
-  Windows ; la CI (Linux, Node 22) reste la référence.
+  - navigateur de Playwright : `npx playwright install chromium` échoue sur ce
+    PC (« timed out » au bout de 5 s, après la redirection de
+    `cdn.playwright.dev` vers `storage.googleapis.com`), alors qu'un
+    téléchargement Node direct marche. Le 29/11, avec l'accord de
+    l'utilisateur, le navigateur sans interface a été installé à la main :
+    archive `https://cdn.playwright.dev/builds/cft/<version>/win64/chrome-headless-shell-win64.zip`
+    extraite dans `%LOCALAPPDATA%\ms-playwright\chromium_headless_shell-<révision>\`,
+    plus un fichier vide `INSTALLATION_COMPLETE`. Version et révision : celles
+    du message « Executable doesn't exist at … » (153.0.8010.12 et 1243 pour
+    Playwright 1.63). À refaire après une mise à jour de Playwright.
+  Avec ces correctifs, les cinq vérifications passent sous Windows (dont les
+  64 tests axe) ; la CI (Linux, Node 22) reste la référence.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
