@@ -9,7 +9,7 @@ import { CSSProperties, KeyboardEvent, useEffect, useId, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { ChevronDown, HelpCircle, LogOut, Settings, ShieldCheck, User } from 'lucide-react';
 import type { AppView } from '../navigation';
-import { getDisplayName, IdentityLike } from '../../features/profile/avatar';
+import { getDisplayName, IdentityLike } from '../../features/profile/identity';
 import { Avatar } from '../../features/profile/Avatar';
 
 interface AccountMenuProps {

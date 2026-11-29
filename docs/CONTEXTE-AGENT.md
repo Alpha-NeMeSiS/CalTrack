@@ -1,6 +1,6 @@
 # Contexte pour le prochain agent
 
-> Dernière mise à jour : **28 novembre 2026**. Version en production : **2.3.0** (2.4.0 dans la PR en cours).
+> Dernière mise à jour : **29 novembre 2026**. Version sur `main` : **2.4.0** (passage de la production non vérifié).
 > À tenir à jour à la fin de chaque session (section « État actuel » et « À faire »).
 
 Ce fichier résume tout ce qu'il faut savoir pour reprendre CalTrack : le projet,
@@ -238,17 +238,23 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). Le
   passage de la production en 2.4.0 n'a pas été vérifié dans la session du
   29/11.
-- Outil local **graphify** (`docker/graphify/`) fusionné (PR #67) et en
-  marche sur le PC de l'utilisateur (Docker Desktop sous Windows, Claude Code
-  connecté). PR en cours : consigne sur le mot de passe dans son README
-  (documentation seulement, sans changement de version).
+- Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
+  sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
+  Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
+  remise à jour (voir § 9) : Claude Code est connecté, le graphe compte
+  1 656 nœuds et 4 252 liens.
+- Hooks Git optionnels pour graphify (`docker/graphify/hooks/`) : après un
+  commit, un merge ou un changement de branche, ils relancent l'extraction en
+  arrière-plan, et ne font rien si Docker est arrêté. L'utilisateur les installe
+  en les copiant dans `.git/hooks/` (voir le README de graphify).
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 93 fichiers et 1013 tests Vitest, 64 tests Playwright, 173 vérifications
-  SQL, tous verts.
+- Tests : 95 fichiers et 1016 tests Vitest, 64 tests Playwright, 173 vérifications
+  SQL, tous verts en CI (Linux, Node 22). Sur le PC Windows de l'utilisateur,
+  voir § 9 « Vérifications sur le PC Windows ».
 
 ## 8. À faire
 
@@ -423,6 +429,29 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 - **Mot de passe graphify** : un `$` dans `docker/graphify/.env` est lu comme
   une variable par Docker Compose (et par PowerShell entre guillemets doubles).
   Lettres et chiffres seulement, apostrophes dans `claude mcp add`.
+  Si Claude Code affiche « Dynamic Client Registration rejected (HTTP 401) »
+  pour graphify, ce n'est pas un souci OAuth : la clé `x-api-key` enregistrée
+  dans `~/.claude.json` n'est plus celle du `.env`. Refaire `claude mcp remove`
+  puis `claude mcp add` (README, « Changer le mot de passe »), puis
+  « Reconnect » dans `/mcp` ou nouvelle session.
+- **Vérifications sur le PC Windows** (sessions Claude Code locales) :
+  - `node_modules` peut manquer : lancer `npm ci` d'abord ;
+  - deux fichiers d'un même dossier ne doivent pas avoir le même nom à la
+    casse près (`Avatar.tsx` et `avatar.ts`) : sous Windows, `import './Avatar'`
+    trouvait `avatar.ts`, et typecheck, tests et build cassaient. Le test
+    `frontend/test/fileNames.test.ts` l'interdit désormais (les fonctions
+    d'identité sont dans `features/profile/identity.ts`) ;
+  - Node 26 est installé (la CI et `.nvmrc` sont en 22). Node 25+ ajoute un
+    `localStorage` global (`undefined` sans `--localstorage-file`) que Vitest
+    1.6 ne remplace pas par celui de jsdom : `frontend/test/setup.ts` remet le
+    stockage de jsdom (test `frontend/test/storage.test.ts`) ;
+  - `bash` désigne le lanceur WSL (`System32\bash.exe`), qui ne lance pas les
+    scripts et bloque leur dossier (`EPERM`) : `ignore-build.test.ts` prend le
+    bash de Git for Windows (`git --exec-path` → `…/Git/bin/bash.exe`) ;
+  - le navigateur de Playwright n'est pas installé : `test:a11y` ne démarre
+    pas. Ne pas lancer `playwright install` sans l'accord de l'utilisateur.
+  Avec ces correctifs, lint, typecheck, `npm test` et build passent sous
+  Windows ; la CI (Linux, Node 22) reste la référence.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
