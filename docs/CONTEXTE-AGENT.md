@@ -1,6 +1,6 @@
 # Contexte pour le prochain agent
 
-> Dernière mise à jour : **28 novembre 2026**. Version en production : **2.3.0** (2.4.0 dans la PR en cours).
+> Dernière mise à jour : **29 novembre 2026**. Version sur `main` : **2.4.0** (passage de la production non vérifié).
 > À tenir à jour à la fin de chaque session (section « État actuel » et « À faire »).
 
 Ce fichier résume tout ce qu'il faut savoir pour reprendre CalTrack : le projet,
@@ -238,10 +238,11 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). Le
   passage de la production en 2.4.0 n'a pas été vérifié dans la session du
   29/11.
-- Outil local **graphify** (`docker/graphify/`) fusionné (PR #67) et en
-  marche sur le PC de l'utilisateur (Docker Desktop sous Windows, Claude Code
-  connecté). PR en cours : consigne sur le mot de passe dans son README
-  (documentation seulement, sans changement de version).
+- Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
+  sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
+  Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
+  remise à jour (voir § 9) : Claude Code est connecté, le graphe compte
+  1 656 nœuds et 4 252 liens.
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
@@ -423,6 +424,11 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 - **Mot de passe graphify** : un `$` dans `docker/graphify/.env` est lu comme
   une variable par Docker Compose (et par PowerShell entre guillemets doubles).
   Lettres et chiffres seulement, apostrophes dans `claude mcp add`.
+  Si Claude Code affiche « Dynamic Client Registration rejected (HTTP 401) »
+  pour graphify, ce n'est pas un souci OAuth : la clé `x-api-key` enregistrée
+  dans `~/.claude.json` n'est plus celle du `.env`. Refaire `claude mcp remove`
+  puis `claude mcp add` (README, « Changer le mot de passe »), puis
+  « Reconnect » dans `/mcp` ou nouvelle session.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
