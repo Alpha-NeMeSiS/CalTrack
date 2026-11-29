@@ -260,7 +260,7 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 95 fichiers et 1016 tests Vitest, 64 tests Playwright, 173 vérifications
+- Tests : 96 fichiers et 1021 tests Vitest, 64 tests Playwright, 173 vérifications
   SQL, tous verts en CI (Linux, Node 22). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
 
