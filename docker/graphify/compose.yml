@@ -1,0 +1,30 @@
+# graphify en local pour CalTrack (à placer dans CalTrack/docker/graphify/)
+name: graphify
+
+x-base: &base
+  build: .
+  image: graphify-local
+  volumes:
+    - ../..:/repo            # la racine de CalTrack
+
+services:
+  # Construit / met à jour le graphe : docker compose run --rm extract
+  extract:
+    <<: *base
+    profiles: ["tools"]
+    user: "${UID:-10001}:${GID:-10001}" # Linux : écrit avec ton utilisateur
+    environment:
+      GRAPHIFY_BACKEND: none # code seul, aucune clé d'API, rien ne sort du PC
+    command: ["extract", ".", "--code-only"]
+
+  # Serveur MCP (HTTP) : docker compose up -d mcp
+  mcp:
+    <<: *base
+    entrypoint: ["python", "-m", "graphify.serve"]
+    command: ["/repo/graphify-out/graph.json", "--transport", "http",
+              "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      GRAPHIFY_API_KEY: ${GRAPHIFY_API_KEY:?mets GRAPHIFY_API_KEY dans .env}
+    ports:
+      - "127.0.0.1:8080:8080"  # accessible uniquement depuis ton PC
+    restart: unless-stopped

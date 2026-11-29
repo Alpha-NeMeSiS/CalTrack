@@ -1,0 +1,82 @@
+# graphify en local (carte du code pour Claude Code)
+
+[graphify](https://github.com/Graphify-Labs/graphify) lit le code de CalTrack
+et en fait une **carte** : chaque fonction, fichier ou composant est un point,
+relié aux autres quand il les appelle ou les importe. Claude Code peut ensuite
+interroger cette carte au lieu de fouiller les fichiers un par un.
+
+Exemple : « si je modifie `calculateTargetCalories`, qu'est-ce qui est
+touché ? » → graphify répond avec `goals.ts`, `GoalTargetsPreview.tsx`,
+`WeeklyTrends.tsx`, `calorieAdjustment.ts` et les tests associés.
+
+C'est un **outil de développement local** : il ne fait pas partie de l'app et
+n'est jamais déployé. Le graphe est construit à partir du code seul : aucune
+clé d'API, rien ne sort du PC.
+
+## Prérequis
+
+- Docker Desktop installé et **lancé**.
+- Claude Code installé sur le PC (le serveur tourne sur `127.0.0.1` : une
+  session Claude dans le cloud ne peut pas le joindre).
+
+## Première installation
+
+Toutes les commandes se lancent **à la racine de CalTrack**.
+
+1. Créer le fichier `docker/graphify/.env` (il est ignoré par Git) avec un mot
+   de passe inventé :
+
+   ```ini
+   GRAPHIFY_API_KEY=remplace-moi-par-une-longue-chaine
+   ```
+
+   Sous Linux uniquement, ajouter aussi `UID=` et `GID=` (valeurs de `id -u`
+   et `id -g`) pour que le graphe soit écrit avec ton utilisateur.
+
+2. Fabriquer la carte (la première fois, Docker construit l'image : quelques
+   minutes) :
+
+   ```bash
+   docker compose -f docker/graphify/compose.yml run --rm extract
+   ```
+
+   Résultat attendu : `wrote /repo/graphify-out/graph.json: ... nodes, ... edges`.
+
+3. Allumer le serveur :
+
+   ```bash
+   docker compose -f docker/graphify/compose.yml up -d mcp
+   ```
+
+4. Brancher Claude Code (remplacer `TA_CLE` par le mot de passe du `.env`) :
+
+   ```bash
+   claude mcp add --transport http graphify http://127.0.0.1:8080/mcp --header "x-api-key: TA_CLE"
+   ```
+
+   Vérifier avec `claude mcp list` : `graphify` doit apparaître comme connecté.
+
+## Au quotidien
+
+- Après des changements de code, relancer l'étape 2. Le serveur recharge la
+  carte tout seul.
+- Arrêter le serveur :
+
+  ```bash
+  docker compose -f docker/graphify/compose.yml down
+  ```
+
+- Sous Windows, pour rendre la RAM : quitter Docker Desktop (icône baleine →
+  Quit), puis `wsl --shutdown` dans PowerShell.
+
+## Outils donnés à Claude
+
+`query_graph` (question en langage naturel), `affected` (ce qui casse si on
+modifie quelque chose), `shortest_path`, `get_node`, `get_neighbors`,
+`god_nodes`, `graph_stats`…
+
+## Réglages
+
+- Version de graphify : branche `v8` du dépôt officiel (argument
+  `GRAPHIFY_REF` du `Dockerfile`).
+- Le port n'est ouvert que sur `127.0.0.1` et demande la clé `x-api-key`.

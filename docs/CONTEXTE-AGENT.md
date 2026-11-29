@@ -233,14 +233,15 @@ Autres changements sans version :
 
 Le détail est dans `CHANGELOG.md`.
 
-## 7. État actuel (28/11/2026)
+## 7. État actuel (29/11/2026)
 
-- `main` est en version **2.3.0**, en production et vérifiée (PR #65).
-- PR en cours : **2.4.0** (`dev` → `main`) — pesée du matin. Spec :
-  `docs/superpowers/specs/2026-11-28-pesee-du-matin-design.md`. La migration
-  `20261128124207_weigh_in_moment` est **déjà appliquée en production**
-  (colonne avec valeur par défaut, compatible avec la 2.3.0 en ligne).
-  Changer la version : la fusion déclenche le déploiement en production.
+- `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). Le
+  passage de la production en 2.4.0 n'a pas été vérifié dans la session du
+  29/11.
+- PR en cours : outil local **graphify** (`docker/graphify/`), carte du code
+  servie en MCP à Claude Code sur le PC de l'utilisateur (Docker Desktop sous
+  Windows). Documentation seulement, sans changement de version, donc sans
+  déploiement. Le `graphify-out/` généré est ignoré par Git.
 - Règle de la pesée du matin (`referenceWeights`, `frontend/features/weight/weights.ts`) :
   une pesée compte si elle est du matin, ou « plus tard » sans pesée du matin
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
@@ -415,6 +416,10 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 - **Scripts TypeScript ponctuels** : les lancer avec `npx vite-node fichier.ts`.
 - **Vieille version en cache** : l'app est une PWA. Après une mise en ligne,
   il faut parfois recharger la page une fois.
+- **Docker dans la session cloud** : le démon n'est pas lancé (`dockerd &`),
+  `pip` dans un build échoue sur le certificat du proxy (ajouter
+  `/root/.ccr/ca-bundle.crt` dans une copie de test du Dockerfile), et Docker
+  Hub peut répondre 429. Ces soucis n'existent pas sur le PC de l'utilisateur.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
 
@@ -430,4 +435,5 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 | `docs/superpowers/specs/` | Specs : UI phase 2, recettes, eau, À propos, Guide, ajouts à la suite, nouveautés, produit similaire |
 | `docs/superpowers/plans/` | Plans d'implémentation correspondants |
 | `CHANGELOG.md` | Journal des versions |
+| `docker/graphify/README.md` | Outil local graphify : carte du code pour Claude Code (Docker, MCP) |
 | `frontend/features/whats-new/releaseNotes.ts` | Notes « Quoi de neuf ? » affichées dans l'app |
