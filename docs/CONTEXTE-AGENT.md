@@ -247,9 +247,9 @@ Le détail est dans `CHANGELOG.md`.
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01 à B-08, B-10, B-11, B-15, B-17 et
   B-18 corrigés le 05/12** sur `dev` (PR brouillon #73) : tout ce qui était
-  prévu pour la 2.4.1, plus B-04, B-07, B-08 et B-10. Les migrations de B-01
-  et de B-05/B-06 sont appliquées en production (05/12) ; **celle de B-10
-  (`client_errors`) attend l'accord de l'utilisateur**. Voir § 8.
+  prévu pour la 2.4.1, plus B-04, B-07, B-08 et B-10. Leurs trois
+  migrations (B-01, B-05/B-06, B-10) sont appliquées en production (05/12) :
+  34 migrations, identiques en local et en production. Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -320,9 +320,9 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   sans le vouloir, l'affichage changerait).
 - **B-10** : rapports d'erreur anonymes dans la table `client_errors`
   (`frontend/app/errorReport.ts`, appelé par `AppErrorBoundary`). Migration
-  `20261205170000_client_errors.sql` **pas encore appliquée en production** :
-  avec l'accord de l'utilisateur, l'appliquer, puis renommer le fichier (et la
-  ligne du README) avec la version enregistrée. Lire les rapports :
+  `20261205150240_client_errors.sql`, **appliquée en production le 05/12**
+  (droits vérifiés, écriture d'un visiteur testée puis annulée). Les rapports
+  n'arriveront qu'avec le déploiement de la 2.4.1. Lire les rapports :
   `SELECT created_at, app_version, message, component_stack FROM public.client_errors ORDER BY created_at DESC LIMIT 20;`
 - **B-11** : le proxy `off-search` ne cherche plus rien (liste vide, pas
   d'appel à OFF) quand la saisie n'a que des petits mots ou des signes ;
@@ -336,9 +336,9 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   tard (A-30).
 
 Suite : la PR #73 contient tout ce qui était prévu pour la **2.4.1**, plus
-B-04, B-07, B-08 et B-10. Avant la fusion : appliquer la migration de B-10
-en production (accord de l'utilisateur). Puis fusionner et passer la version à
-2.4.1 (déploiement payant : avec l'accord de l'utilisateur). Ensuite : B-09 est
+B-04, B-07, B-08 et B-10 (toutes les migrations sont appliquées). Il reste à
+la fusionner et à passer la version à 2.4.1 (déploiement payant : avec
+l'accord de l'utilisateur). Ensuite : B-09 est
 à faire par l'utilisateur dans Supabase ; plus tard B-12 à B-14.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
