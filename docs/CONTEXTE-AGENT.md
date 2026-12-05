@@ -152,7 +152,10 @@ docs/            ARCHITECTURE.md, design-system.md, emails.md, superpowers/ (spe
 
 ### Supabase
 
-- Projet : `ieriugqyfaabelpvqfjt`.
+- Projet : `ieriugqyfaabelpvqfjt`, sur l'**offre gratuite**. La protection
+  contre les mots de passe compromis (« Leaked password protection ») est
+  réservée à l'offre Pro : l'alerte des advisors à son sujet est attendue
+  (B-09, risque accepté).
 - **Migrations** :
   1. écrire le fichier dans `backend/supabase/migrations/`, avec son test dans
      `backend/supabase/tests/` ;
@@ -254,7 +257,8 @@ Le détail est dans `CHANGELOG.md`.
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01 à B-08, B-10 à B-15, B-17 et B-18
   corrigés le 05/12** (PR #73 et #74, fusionnées ; en ligne avec la 2.4.1).
-  Restent B-09 (réglage Supabase, par l'utilisateur) et B-16 (avec la 2.5.0). Migrations de B-01,
+  Restent B-09 (impossible sur l'offre gratuite de Supabase, risque accepté)
+  et B-16 (avec la 2.5.0). Migrations de B-01,
   B-05/B-06, B-10 et B-13 appliquées en production (05/12), ainsi que la
   version 2 de l'Edge Function `send-reminders` (B-14). Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
@@ -364,7 +368,8 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
 Suite : la PR #73 (fusionnée le 05/12) contient tous les correctifs de
 l'audit sauf B-09 et B-16. Ses migrations et l'Edge Function sont en
 production, et la 2.4.1 est en ligne depuis la fusion de la PR #74 (05/12).
-B-09 est à faire par l'utilisateur dans Supabase. Prochaine étape : la 2.5.0
+B-09 est impossible sur l'offre gratuite de Supabase (réservé à l'offre Pro) :
+risque accepté le 05/12. Prochaine étape : la 2.5.0
 (voir ci-dessous), avec B-16.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
@@ -430,8 +435,10 @@ Ce qui reste :
    URL publique répond 400. Reste à faire vérifier par l'utilisateur que sa
    photo s'affiche toujours et qu'il peut en envoyer une nouvelle (la session
    ne peut pas se connecter à son compte).
-2. **A-08** : activer « Leaked password protection » et « Secure password
-   change » dans Supabase. À faire par l'utilisateur, aucun code.
+2. **A-08** : « Leaked password protection » est réservée à l'offre Pro, donc
+   impossible ici (B-09, risque accepté le 05/12). « Secure password change »
+   ne doit pas être activé sans adapter `updatePassword` (code `nonce` de
+   `reauthenticate()`). Voir B-09 dans `docs/AUDIT-2026-12-05.md`.
 3. **A-21** : passage à vitest 5 (changement majeur, 965 tests) — chantier à part.
 4. **A-25** : suivi des erreurs en production. Fait le 05/12 avec B-10
    (table `client_errors`, voir § 8).
