@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handler } from '../functions/off-search';
 import { clearNutritionCache } from '../lib/productNutrition';
 import { resetRateLimit } from '../lib/rateLimit';
+import { silentServer, useFakeClock, watch } from './silentServer';
 
 function mockFetchJson(body: unknown, status = 200) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -17,6 +18,7 @@ function mockFetchJson(body: unknown, status = 200) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   clearNutritionCache();
@@ -367,6 +369,22 @@ describe('fonction Netlify off-search (proxy Open Food Facts)', () => {
 
     expect(response.statusCode).toBe(503);
     expect(response.headers['Cache-Control']).toBe('no-store');
+    expect(JSON.parse(response.body)).toEqual({ error: 'Open Food Facts unavailable', status: 503 });
+  });
+
+  // Audit B-07 : sans délai, la recherche restait en attente aussi longtemps
+  // qu'Open Food Facts ne répondait pas (la fonction aussi, et l'app tournait).
+  it('renvoie 503 en moins de 7 s si OFF ne répond pas', async () => {
+    useFakeClock();
+    vi.stubGlobal('fetch', silentServer());
+
+    const pending = handler({ queryStringParameters: { q: 'nutella' } });
+    const state = watch(pending);
+    await vi.advanceTimersByTimeAsync(7000);
+
+    expect(state.settled).toBe(true);
+    const response = await pending;
+    expect(response.statusCode).toBe(503);
     expect(JSON.parse(response.body)).toEqual({ error: 'Open Food Facts unavailable', status: 503 });
   });
 });
