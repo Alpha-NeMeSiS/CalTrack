@@ -86,6 +86,10 @@ export function AboutPage({ section, scrollKey, signedIn, onBack, onOpenAccount 
               <strong>Qui y a accès</strong> : vous seul. Ni publicité, ni pistage, ni revente.
             </li>
             <li>
+              <strong>En cas d’erreur</strong> : si CalTrack affiche « Une erreur est survenue », un rapport anonyme
+              (message d’erreur, version, navigateur) est conservé 30 jours pour corriger le problème.
+            </li>
+            <li>
               <strong>Combien de temps</strong> : jusqu’à la suppression de votre compte.
             </li>
           </ul>

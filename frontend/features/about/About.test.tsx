@@ -48,6 +48,8 @@ describe('AboutPage', () => {
     expect(screen.getByText(`Version ${APP_VERSION} · projet personnel`)).toBeInTheDocument();
     expect(screen.getByText(/pas un dispositif médical/)).toBeInTheDocument();
     expect(screen.getByText(/serveurs à Paris/)).toBeInTheDocument();
+    // Audit B-10 : rapports d'erreur anonymes, à annoncer
+    expect(screen.getByText(/rapport anonyme/)).toHaveTextContent(/conservé 30 jours/);
 
     const ciqual = screen.getByRole('link', { name: /table Ciqual de l’ANSES/ });
     expect(ciqual).toHaveAttribute('href', 'https://ciqual.anses.fr');

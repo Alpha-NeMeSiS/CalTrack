@@ -10,10 +10,11 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '../shared/ui/Button';
 import { isStaleBuildError } from './staleBuild';
+import { reportError } from './errorReport';
 
 interface Props {
   children: ReactNode;
-  /** Appelé quand une erreur est rattrapée (tests, futur suivi d'erreurs) */
+  /** Appelé quand une erreur est rattrapée (tests) */
   onError?: (error: Error, info: ErrorInfo) => void;
 }
 
@@ -31,9 +32,10 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // Visible dans la console du navigateur. C'est aussi ici qu'un service de
-    // suivi des erreurs en production viendrait se brancher (audit A-25).
     console.error('Erreur non rattrapée :', error, info.componentStack);
+    // Rapport anonyme en production (audit B-10). Pas pour un écran d'une
+    // ancienne version après une mise en ligne : ce n'est pas une panne (B-03).
+    if (!isStaleBuildError(error)) void reportError(error, info.componentStack);
     this.props.onError?.(error, info);
   }
 
