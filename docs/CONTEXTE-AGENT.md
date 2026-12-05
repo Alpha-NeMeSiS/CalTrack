@@ -243,8 +243,8 @@ Le détail est dans `CHANGELOG.md`.
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01, B-02 et B-03 corrigés le 05/12** sur
-  `dev` (PR brouillon) ; la migration de B-01 n'est pas encore appliquée en
-  production. Voir § 8.
+  `dev` (PR brouillon #73) ; la migration de B-01 est déjà appliquée en
+  production (05/12). Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -277,16 +277,14 @@ Le détail est dans `CHANGELOG.md`.
 
 Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
 
-**Faits le 05/12 (PR brouillon `dev` → `main`)** : les trois points importants.
+**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : les trois points importants.
 
-- **B-01** : migration `…_nutrition_limits.sql` (limite 1 000 kcal/100 g sur
-  `favorite_foods` et `recipe_ingredients`) et constantes communes
-  `frontend/features/foods/nutritionLimits.ts`. **Reste à faire** : appliquer
-  la migration en production (`apply_migration`), lire la version enregistrée
-  (`list_migrations`), renommer le fichier et la ligne du README avec cette
-  version. Le fichier porte pour l'instant un nom provisoire
-  (`20261205130000`). Les formulaires n'utilisent pas encore ces constantes :
-  c'est B-05.
+- **B-01** : migration `20261205132300_nutrition_limits.sql` (limite
+  1 000 kcal/100 g sur `favorite_foods` et `recipe_ingredients`), **appliquée
+  en production le 05/12** (contraintes vérifiées, fichier renommé avec la
+  version enregistrée), et constantes communes
+  `frontend/features/foods/nutritionLimits.ts`. Les formulaires n'utilisent
+  pas encore ces constantes : c'est B-05.
 - **B-02** : `App.tsx` suit le changement de jour (`visibilitychange`,
   `focus`) ; une date choisie à la main reste.
 - **B-03** : `frontend/app/staleBuild.ts` (branché dans `main.tsx`) recharge
