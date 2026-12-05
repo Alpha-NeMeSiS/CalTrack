@@ -55,6 +55,22 @@ describe('AppErrorBoundary', () => {
     expect(reload).toHaveBeenCalled();
   });
 
+  it('après une mise en ligne : annonce une nouvelle version plutôt qu’une erreur', () => {
+    function OldScreen(): JSX.Element {
+      throw new Error('Failed to fetch dynamically imported module: https://caltrack-ap.netlify.app/assets/GoalPage-old.js');
+    }
+    render(
+      <AppErrorBoundary>
+        <OldScreen />
+      </AppErrorBoundary>
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Une nouvelle version de CalTrack est disponible');
+    expect(alert).not.toHaveTextContent('Une erreur est survenue');
+    expect(screen.getByRole('button', { name: 'Recharger CalTrack' })).toBeInTheDocument();
+  });
+
   it('signale l’erreur rattrapée', () => {
     const onError = vi.fn();
     render(
