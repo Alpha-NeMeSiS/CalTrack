@@ -104,7 +104,7 @@ Une fonctionnalité peut importer un fichier d'une autre, par exemple `journal/`
 | Ajouter une colonne ou une table | une nouvelle migration dans `backend/supabase/migrations/`, son test dans `backend/supabase/tests/`, puis le type dans `frontend/shared/supabase.ts` |
 | Ajouter un écran au menu | `frontend/app/navigation.ts` (`AppView`), `frontend/app/App.tsx`, `frontend/app/layout/` |
 | Modifier la recherche Open Food Facts | `frontend/features/foods/openfoodfacts.ts` (client) et `backend/netlify/functions/` (proxy) |
-| Modifier les rappels push | `frontend/features/reminders/` (abonnement) et `backend/supabase/functions/send-reminders/` (envoi) |
+| Modifier les rappels push | `frontend/features/reminders/` (abonnement) et `backend/supabase/functions/send-reminders/` (envoi : ordre des étapes, délai et envois en parallèle dans `sending.ts`, testé avec Vitest) |
 | Changer une couleur ou un style commun | `tailwind.config.js`, `theme.palette.js`, `frontend/app/index.css`, et [design-system.md](design-system.md) |
 | Écrire les notes d'une nouvelle version | `frontend/features/whats-new/releaseNotes.ts`, `CHANGELOG.md`, `package.json` |
 | Modifier un email (inscription, mot de passe) | `backend/supabase/templates/` et [emails.md](emails.md) |

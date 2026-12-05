@@ -245,11 +245,12 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). La
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
-  18 points (`B-01` à `B-18`). **B-01 à B-08, B-10, B-11, B-15, B-17 et
-  B-18 corrigés le 05/12** sur `dev` (PR brouillon #73) : tout ce qui était
-  prévu pour la 2.4.1, plus B-04, B-07, B-08 et B-10. Leurs trois
-  migrations (B-01, B-05/B-06, B-10) sont appliquées en production (05/12) :
-  34 migrations, identiques en local et en production. Voir § 8.
+  18 points (`B-01` à `B-18`). **B-01 à B-08, B-10 à B-15, B-17 et B-18
+  corrigés le 05/12** sur `dev` (PR brouillon #73). Restent B-09 (réglage
+  Supabase, par l'utilisateur) et B-16 (avec la 2.5.0). Migrations de B-01,
+  B-05/B-06, B-10 appliquées en production (05/12) ; **celle de B-13 et le
+  déploiement de l'Edge Function `send-reminders` (B-14) attendent l'accord
+  de l'utilisateur**. Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -272,7 +273,7 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 101 fichiers et 1081 tests Vitest, 70 tests Playwright, 199 vérifications
+- Tests : 102 fichiers et 1087 tests Vitest, 70 tests Playwright, 204 vérifications
   SQL (16 fichiers), tous verts sur le PC le 05/12 (en CI sous Linux et
   Node 22 jusqu'à 2.4.0). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
@@ -283,7 +284,7 @@ Le détail est dans `CHANGELOG.md`.
 
 Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
 
-**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01 à B-08, B-10, B-11, B-15, B-17, B-18.
+**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01 à B-08, B-10 à B-15, B-17, B-18.
 
 - **B-01** : migration `20261205132300_nutrition_limits.sql` (limite
   1 000 kcal/100 g sur `favorite_foods` et `recipe_ingredients`), **appliquée
@@ -327,6 +328,22 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
 - **B-11** : le proxy `off-search` ne cherche plus rien (liste vide, pas
   d'appel à OFF) quand la saisie n'a que des petits mots ou des signes ;
   `buildSearchQuery` renvoie alors `null`.
+- **B-12** : `npm update --save` (supabase-js 2.120, vite 5.4.21,
+  typescript 5.9…), 0 alerte `npm audit` en production. Effets traités :
+  `@types/node@^22` ajouté (venait de l'ancienne supabase-js),
+  `Uint8Array<ArrayBuffer>` dans `push.ts`, `AuthContext` déplacé dans
+  `authContextValue.ts`, Supabase dans son propre fichier JS
+  (`manualChunks`, `vite.config.ts`). Les 8 alertes restantes (développement)
+  demandent vitest 5 et vite 8 (A-21).
+- **B-13** : `claim_due_reminders` marque pesée et journal dans un seul
+  `UPDATE` (migration `20261205180000_claim_both_reminders.sql`, **pas encore
+  appliquée en production** : avec l'accord de l'utilisateur, l'appliquer
+  puis renommer le fichier et la ligne du README).
+- **B-14** : `send-reminders/sending.ts` (clés VAPID lues avant de réclamer
+  les rappels, 10 s par envoi, 5 rappels à la fois). **Pas encore déployé** :
+  avec l'accord de l'utilisateur, déployer `send-reminders` (fichiers
+  `index.ts`, `reminders.ts`, `sending.ts`, `verify_jwt = false`). Deno n'est
+  pas installé sur le PC : `index.ts` n'est pas vérifié par le typage.
 - **B-15** : `loadCiqual` mémorise la promesse du téléchargement (un seul
   téléchargement pour deux recherches rapides) et l'oublie en cas d'échec.
 - **B-17** : `OFF_USER_AGENT` = `CalTrack/2.4 (+https://caltrack-ap.netlify.app)`,
@@ -335,11 +352,11 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   `user.email!` dans l'onboarding. Index jamais utilisés : à réexaminer plus
   tard (A-30).
 
-Suite : la PR #73 contient tout ce qui était prévu pour la **2.4.1**, plus
-B-04, B-07, B-08 et B-10 (toutes les migrations sont appliquées). Il reste à
-la fusionner et à passer la version à 2.4.1 (déploiement payant : avec
-l'accord de l'utilisateur). Ensuite : B-09 est
-à faire par l'utilisateur dans Supabase ; plus tard B-12 à B-14.
+Suite : la PR #73 contient tous les correctifs de l'audit sauf B-09 et B-16.
+Avant la fusion : appliquer la migration B-13 et déployer l'Edge Function
+(B-14), avec l'accord de l'utilisateur. Puis fusionner et passer la version à
+2.4.1 (déploiement payant : avec l'accord de l'utilisateur). B-09 est à faire
+par l'utilisateur dans Supabase.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
 
@@ -574,6 +591,13 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   le vrai délai. Utiliser `useFakeClock()` de
   `backend/netlify/tests/silentServer.ts`, qui le refait avec `setTimeout`,
   et `silentServer()` pour un Open Food Facts qui ne répond pas (B-07).
+  Aussi utilisé par `send-reminders/sending.test.ts` (B-14).
+- **`@types/node` doit rester dans `devDependencies`** : il n'y était pas,
+  et venait de l'ancienne supabase-js. À sa mise à jour (B-12), 22 erreurs de
+  typage sont apparues dans les tests qui lisent des fichiers (`node:fs`).
+- **Mise à jour de supabase-js : surveiller la taille du build.** La 2.120 a
+  ajouté 27 kB compressés ; Supabase est dans son propre fichier
+  (`manualChunks`) pour rester en cache entre deux versions de CalTrack.
 
 ## 10. Documents utiles
 
@@ -582,7 +606,7 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 | `README.md` | Installation, variables d'environnement, tests, fonctionnalités, déploiement |
 | `docs/ARCHITECTURE.md` | Dossiers, « où trouver quoi », trajet d'une donnée, ajouter une fonctionnalité |
 | `docs/AUDIT-2026-11-27.md` | Audit complet du code : 30 problèmes et leur correctif, par priorité |
-| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-08, B-10, B-11, B-15, B-17 et B-18 corrigés le 05/12 |
+| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-08, B-10 à B-15, B-17 et B-18 corrigés le 05/12 |
 | `docs/design-system.md` | Couleurs par rôle, composants, règles de contraste |
 | `docs/emails.md` | Emails Supabase Auth, SMTP, modèles français |
 | `docs/superpowers/specs/` | Specs : UI phase 2, recettes, eau, À propos, Guide, ajouts à la suite, nouveautés, produit similaire |
