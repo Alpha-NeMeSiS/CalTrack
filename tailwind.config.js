@@ -11,9 +11,9 @@ export default {
       // Couleurs par rôle, en clair et en sombre (voir theme.palette.js)
       colors: tailwindColors(),
       fontFamily: {
-        sans: ['Inter', 'Noto Sans JP', 'ui-sans-serif', 'system-ui'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui'],
         // Police du logo uniquement
-        display: ['Bangers', 'Noto Sans JP', 'system-ui'],
+        display: ['Bangers', 'system-ui'],
       },
       boxShadow: {
         // Ombre douce des cartes (panel)
