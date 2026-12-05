@@ -14,6 +14,19 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Audit B-12 : supabase-js 2.120 pèse 27 kB (compressés) de plus que la
+        // 2.57 (stockage et temps réel). Dans son propre fichier, il ne change
+        // qu'avec supabase-js : le navigateur le garde en cache d'une version de
+        // CalTrack à l'autre, et aucun fichier ne dépasse 500 kB.
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](@supabase|iceberg-js|tslib)[\\/]/.test(id)) return 'supabase';
+        },
+      },
+    },
+  },
   // Configuration des tests (Vitest) — https://vitest.dev/config/
   test: {
     environment: 'jsdom',

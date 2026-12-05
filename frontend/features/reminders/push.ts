@@ -18,8 +18,12 @@ export type PushDeviceState =
 
 const REMINDERS_FUNCTION = 'send-reminders';
 
-/** Clé VAPID base64url → octets (format attendu par pushManager.subscribe) */
-export function urlBase64ToUint8Array(base64: string): Uint8Array {
+/**
+ * Clé VAPID base64url → octets (format attendu par pushManager.subscribe).
+ * Uint8Array<ArrayBuffer> : depuis TypeScript 5.7, un Uint8Array sans
+ * précision peut reposer sur une mémoire partagée, que subscribe refuse.
+ */
+export function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4);
   const normalized = (base64 + padding).replace(/-/g, '+').replace(/_/g, '/');
   const raw = atob(normalized);

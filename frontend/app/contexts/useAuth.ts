@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { AuthContext } from './AuthContext';
+import { AuthContext } from './authContextValue';
 
 // Hook pratique pour consommer le contexte d'auth
 export function useAuth() {

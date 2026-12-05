@@ -1,10 +1,10 @@
 // Contexte d'authentification
-// Ce fichier expose AuthProvider + AuthContext pour accéder à l'utilisateur,
-// au profil et aux méthodes d'auth (signIn, signUp, signOut, refreshProfile,
-// mot de passe oublié, changement de mot de passe et d'email, déconnexion de
-// tous les appareils, suppression du compte).
+// Ce fichier expose AuthProvider, qui fournit AuthContext (./authContextValue.ts) :
+// l'utilisateur, le profil et les méthodes d'auth (signIn, signUp, signOut,
+// refreshProfile, mot de passe oublié, changement de mot de passe et d'email,
+// déconnexion de tous les appareils, suppression du compte).
 // Le hook useAuth est dans ./useAuth.ts.
-import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import {
   clearAuthMessageFromUrl,
@@ -15,40 +15,8 @@ import {
 } from '../../shared/supabase';
 import type { AuthNotice } from '../../features/auth/authRedirect';
 import { forgetThisDevice } from '../../features/reminders/push';
+import { AuthContext, AuthContextType } from './authContextValue';
 
-// Type du contexte d'authentification exposé aux composants
-export interface AuthContextType {
-  user: User | null;
-  profile: Profile | null;
-  /** true tant que la session ou le profil de l'utilisateur sont en cours de chargement */
-  loading: boolean;
-  /** Message d'erreur si le profil n'a pas pu être chargé (≠ « pas encore de profil ») */
-  profileError: string | null;
-  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  /** Déconnexion de cet appareil uniquement */
-  signOut: () => Promise<void>;
-  /** Déconnexion de tous les appareils (révoque toutes les sessions) */
-  signOutEverywhere: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
-  /** true quand l'utilisateur arrive depuis le lien « mot de passe oublié » */
-  passwordRecovery: boolean;
-  /** Envoie l'email de réinitialisation du mot de passe */
-  requestPasswordReset: (email: string) => Promise<{ error: Error | null }>;
-  /** Définit un nouveau mot de passe pour l'utilisateur connecté */
-  updatePassword: (password: string) => Promise<{ error: Error | null }>;
-  /** Quitte l'écran « nouveau mot de passe » sans le changer */
-  dismissPasswordRecovery: () => void;
-  /** Supprime définitivement le compte et toutes ses données, puis déconnecte */
-  deleteAccount: () => Promise<{ error: Error | null }>;
-  /** Demande le changement d'adresse email (effectif après confirmation par lien) */
-  updateEmail: (email: string) => Promise<{ error: Error | null }>;
-  /** Message affiché au retour d'un lien d'authentification (lien expiré…) */
-  authNotice: AuthNotice | null;
-  dismissAuthNotice: () => void;
-}
-
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // États locaux pour l'utilisateur, le profil et le chargement
