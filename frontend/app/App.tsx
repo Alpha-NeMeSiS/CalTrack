@@ -90,6 +90,29 @@ function AppScreens() {
   const [guestInfo, setGuestInfo] = useState<{ page: InfoPageName; section?: AboutSection } | null>(null);
   const [dashboardDate, setDashboardDate] = useState<string>(() => getTodayDate());
 
+  // Audit B-02 : une application installée sur téléphone n'est presque jamais
+  // relancée, elle revient au premier plan. Sans ce suivi, le journal restait
+  // sur la veille et les repas du matin y étaient enregistrés. Au retour sur
+  // l'application après minuit, le journal du jour passe au nouveau jour ;
+  // une journée passée choisie à la main reste affichée.
+  useEffect(() => {
+    let knownToday = getTodayDate();
+    const followNewDay = () => {
+      if (document.visibilityState === 'hidden') return;
+      const today = getTodayDate();
+      if (today === knownToday) return;
+      const previousDay = knownToday;
+      knownToday = today;
+      setDashboardDate((current) => (current === previousDay ? today : current));
+    };
+    document.addEventListener('visibilitychange', followNewDay);
+    window.addEventListener('focus', followNewDay);
+    return () => {
+      document.removeEventListener('visibilitychange', followNewDay);
+      window.removeEventListener('focus', followNewDay);
+    };
+  }, []);
+
   // Au lancement : visite guidée si elle n'a pas été vue, sinon « Quoi de neuf ? »
   // après une mise à jour. Jamais les deux dans la même session.
   const { preferences, status: preferencesStatus, markTourCompleted, markVersionSeen } = usePreferences();
