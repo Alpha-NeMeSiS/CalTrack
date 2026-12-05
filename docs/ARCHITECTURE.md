@@ -110,6 +110,8 @@ Une fonctionnalité peut importer un fichier d'une autre, par exemple `journal/`
 | Modifier un email (inscription, mot de passe) | `backend/supabase/templates/` et [emails.md](emails.md) |
 | Changer une limite nutritionnelle (kcal, grammes pour 100 g) | `frontend/features/foods/nutritionLimits.ts` **et** une migration avec la même valeur (un test compare les deux) |
 | Modifier l'écran d'erreur ou le rechargement après une mise en ligne | `frontend/app/AppErrorBoundary.tsx` et `frontend/app/staleBuild.ts` |
+| Modifier les rapports d'erreur envoyés en production (lus dans Supabase, table `client_errors`) | `frontend/app/errorReport.ts` |
+| Modifier les polices (servies par CalTrack, paquets `@fontsource`) | imports de `frontend/app/main.tsx`, familles dans `tailwind.config.js` et `frontend/app/index.css` |
 
 ## Le trajet d'une donnée : « + 250 ml » d'eau
 

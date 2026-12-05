@@ -245,10 +245,11 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). La
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
-  18 points (`B-01` à `B-18`). **B-01 à B-07, B-11, B-15, B-17 et B-18
-  corrigés le 05/12** sur `dev` (PR brouillon #73) : tout ce qui était prévu
-  pour la 2.4.1, plus B-04 et B-07. Leurs migrations sont déjà appliquées en
-  production (05/12). Voir § 8.
+  18 points (`B-01` à `B-18`). **B-01 à B-08, B-10, B-11, B-15, B-17 et
+  B-18 corrigés le 05/12** sur `dev` (PR brouillon #73) : tout ce qui était
+  prévu pour la 2.4.1, plus B-04, B-07, B-08 et B-10. Les migrations de B-01
+  et de B-05/B-06 sont appliquées en production (05/12) ; **celle de B-10
+  (`client_errors`) attend l'accord de l'utilisateur**. Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -271,8 +272,8 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 100 fichiers et 1073 tests Vitest, 68 tests Playwright, 187 vérifications
-  SQL (15 fichiers), tous verts sur le PC le 05/12 (en CI sous Linux et
+- Tests : 101 fichiers et 1081 tests Vitest, 70 tests Playwright, 199 vérifications
+  SQL (16 fichiers), tous verts sur le PC le 05/12 (en CI sous Linux et
   Node 22 jusqu'à 2.4.0). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
 
@@ -282,7 +283,7 @@ Le détail est dans `CHANGELOG.md`.
 
 Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
 
-**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01 à B-07, B-11, B-15, B-17, B-18.
+**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01 à B-08, B-10, B-11, B-15, B-17, B-18.
 
 - **B-01** : migration `20261205132300_nutrition_limits.sql` (limite
   1 000 kcal/100 g sur `favorite_foods` et `recipe_ingredients`), **appliquée
@@ -312,6 +313,17 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   (contraintes vérifiées, fichier renommé avec la version enregistrée).
 - **B-07** : `fetchWithRetry` (proxy Open Food Facts) donne 6 s à OFF,
   nouvel essai compris (`OFF_TIMEOUT_MS`), et ne réessaie plus un 429.
+- **B-08** : polices servies par CalTrack (paquets `@fontsource/inter` et
+  `@fontsource/bangers`, importés dans `main.tsx`), Google retiré de
+  `index.html` et de la CSP, Noto Sans JP retirée. Inter en 400, 600 et 700
+  comme avant (`font-medium` s'affichait déjà en 400 : ne pas ajouter la 500
+  sans le vouloir, l'affichage changerait).
+- **B-10** : rapports d'erreur anonymes dans la table `client_errors`
+  (`frontend/app/errorReport.ts`, appelé par `AppErrorBoundary`). Migration
+  `20261205170000_client_errors.sql` **pas encore appliquée en production** :
+  avec l'accord de l'utilisateur, l'appliquer, puis renommer le fichier (et la
+  ligne du README) avec la version enregistrée. Lire les rapports :
+  `SELECT created_at, app_version, message, component_stack FROM public.client_errors ORDER BY created_at DESC LIMIT 20;`
 - **B-11** : le proxy `off-search` ne cherche plus rien (liste vide, pas
   d'appel à OFF) quand la saisie n'a que des petits mots ou des signes ;
   `buildSearchQuery` renvoie alors `null`.
@@ -324,9 +336,10 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   tard (A-30).
 
 Suite : la PR #73 contient tout ce qui était prévu pour la **2.4.1**, plus
-B-04 et B-07. Il reste à la fusionner et à passer la version à 2.4.1
-(déploiement payant : avec l'accord de l'utilisateur). Ensuite : B-09 est à
-faire par l'utilisateur dans Supabase ; plus tard B-08, B-10, B-12 à B-14.
+B-04, B-07, B-08 et B-10. Avant la fusion : appliquer la migration de B-10
+en production (accord de l'utilisateur). Puis fusionner et passer la version à
+2.4.1 (déploiement payant : avec l'accord de l'utilisateur). Ensuite : B-09 est
+à faire par l'utilisateur dans Supabase ; plus tard B-12 à B-14.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
 
@@ -394,8 +407,8 @@ Ce qui reste :
 2. **A-08** : activer « Leaked password protection » et « Secure password
    change » dans Supabase. À faire par l'utilisateur, aucun code.
 3. **A-21** : passage à vitest 5 (changement majeur, 965 tests) — chantier à part.
-4. **A-25** : suivi des erreurs en production. Le point de branchement existe
-   (`componentDidCatch` dans `AppErrorBoundary`).
+4. **A-25** : suivi des erreurs en production. Fait le 05/12 avec B-10
+   (table `client_errors`, voir § 8).
 
 **Version 2.2.3 en production** depuis le 28/11 (PR #63).
 
@@ -569,7 +582,7 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 | `README.md` | Installation, variables d'environnement, tests, fonctionnalités, déploiement |
 | `docs/ARCHITECTURE.md` | Dossiers, « où trouver quoi », trajet d'une donnée, ajouter une fonctionnalité |
 | `docs/AUDIT-2026-11-27.md` | Audit complet du code : 30 problèmes et leur correctif, par priorité |
-| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-07, B-11, B-15, B-17 et B-18 corrigés le 05/12 |
+| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-08, B-10, B-11, B-15, B-17 et B-18 corrigés le 05/12 |
 | `docs/design-system.md` | Couleurs par rôle, composants, règles de contraste |
 | `docs/emails.md` | Emails Supabase Auth, SMTP, modèles français |
 | `docs/superpowers/specs/` | Specs : UI phase 2, recettes, eau, À propos, Guide, ajouts à la suite, nouveautés, produit similaire |

@@ -171,6 +171,7 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261128124207` | Moment de la pesée (`weight_logs.moment` : `morning` par défaut, ou `later`) |
 | `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
 | `20261205141520` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
+| `20261205170000` | Audit B-10 : rapports d'erreur anonymes (`client_errors`) : écriture seule, 30 par heure au plus, conservés 30 jours (**pas encore appliquée en production** ; le fichier prendra la version enregistrée par Supabase) |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 
@@ -196,6 +197,7 @@ Rejouer toutes les migrations sur une base vierge donne un schéma identique à 
 | `12_weigh_in_moment.sql` | Moment de la pesée : matin par défaut, valeur inconnue refusée, moment conservé sans envoi |
 | `13_nutrition_limits.sql` | Favori et ingrédient de recette à 901 kcal/100 g acceptés, à 1 001 refusés |
 | `14_foods_limits_and_public.sql` | Aliment personnel : valeurs impossibles refusées (création et modification), publication refusée ; aliment de base public accepté |
+| `15_client_errors.sql` | Rapports d'erreur : écrits par un visiteur ou un utilisateur, jamais relus ni modifiés par l'API, anonymes, tailles bornées, date du serveur, 30 jours de conservation, 30 par heure au plus |
 
 Outils (`backend/supabase/tests/helpers.sql`) : `test.create_user('nom')`, `test.login(test.uid('nom'))` puis `SET ROLE authenticated` pour agir comme l'API, `test.ok(condition, 'message')`, `test.raises($$ SQL $$, 'SQLSTATE', 'message')`.
 
