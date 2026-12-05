@@ -28,7 +28,13 @@ export function clearNutritionCache(): void {
   cache.clear();
 }
 
-export const OFF_USER_AGENT = 'CalTrack/1.0 (support@caltrack.app)';
+/**
+ * Présentation de CalTrack à Open Food Facts, qui demande un vrai contact pour
+ * pouvoir prévenir avant de bloquer (audit B-17 : l'adresse
+ * support@caltrack.app n'appartenait pas au projet). Version majeure.mineure de
+ * package.json : un test (off-product.test.ts) rappelle de la changer.
+ */
+export const OFF_USER_AGENT = 'CalTrack/2.4 (+https://caltrack-ap.netlify.app)';
 
 const NUTRIENTS = ['energy-kcal', 'energy', 'proteins', 'fat', 'carbohydrates'];
 const BASES = ['_100g', '_prepared_100g'];

@@ -9,6 +9,7 @@
 
 import { fetchWithRetry } from '../lib/fetchWithRetry';
 import { clientIp, isRateLimited, TOO_MANY_REQUESTS } from '../lib/rateLimit';
+import { OFF_USER_AGENT } from '../lib/productNutrition';
 
 const OFF_PRODUCT_ENDPOINT = 'https://world.openfoodfacts.org/api/v2/product';
 
@@ -74,7 +75,7 @@ export async function handler(event: NetlifyEvent): Promise<NetlifyResponse> {
     const offResponse = await fetchWithRetry(url, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'CalTrack/1.0 (support@caltrack.app)',
+        'User-Agent': OFF_USER_AGENT,
       },
     });
 
