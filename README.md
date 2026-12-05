@@ -170,7 +170,7 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261128001654` | Audit : photos de profil privées (URL signées), URL existantes converties en chemins, `profile_picture_url` limité à un chemin dans le dossier du propriétaire |
 | `20261128124207` | Moment de la pesée (`weight_logs.moment` : `morning` par défaut, ou `later`) |
 | `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
-| `20261205150000` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
+| `20261205141520` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 

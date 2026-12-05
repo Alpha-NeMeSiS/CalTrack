@@ -243,8 +243,8 @@ Le détail est dans `CHANGELOG.md`.
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01, B-02, B-03, B-05 et B-06 corrigés le
-  05/12** sur `dev` (PR brouillon #73). La migration de B-01 est appliquée en
-  production ; celle de B-05 et B-06 **pas encore**. Voir § 8.
+  05/12** sur `dev` (PR brouillon #73). Leurs migrations sont déjà appliquées
+  en production (05/12). Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -298,10 +298,9 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   recettes. Open Food Facts : valeurs impossibles = produit sans valeurs.
 - **B-06** : un aliment public n'a pas de propriétaire
   (`foods_public_has_no_owner`).
-- B-05 et B-06 partagent la migration `…_foods_limits_and_public.sql`
-  (limites hautes sur `foods`, B-06). **Reste à faire** : l'appliquer en
-  production (`apply_migration`), puis renommer le fichier et la ligne du
-  README avec la version enregistrée. Nom provisoire : `20261205150000`.
+- B-05 et B-06 partagent la migration `20261205141520_foods_limits_and_public.sql`
+  (limites hautes sur `foods`, B-06), **appliquée en production le 05/12**
+  (contraintes vérifiées, fichier renommé avec la version enregistrée).
 
 Ordre conseillé pour la suite : une version **2.4.1** avec, en plus des
 points ci-dessus, B-11, B-15, B-17, B-18 ; puis B-04 (service worker) et B-07 (proxy) ; B-09
