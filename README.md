@@ -4,7 +4,7 @@ Application web de suivi calorique construite avec **React + TypeScript + Vite**
 
 ## Version
 
-Version actuelle : **2.4.0** (V2 : nouvelle direction artistique, scanner de code-barres, recettes, eau, pesées… ; 2.1 : visite guidée, Guide, fenêtre « Quoi de neuf ? » ; 2.2 : estimation d'un produit scanné sans valeurs ; 2.3 : détail par repas ; 2.4 : pesée du matin). Le détail des évolutions est dans [CHANGELOG.md](CHANGELOG.md).
+Version actuelle : **2.4.1** (V2 : nouvelle direction artistique, scanner de code-barres, recettes, eau, pesées… ; 2.1 : visite guidée, Guide, fenêtre « Quoi de neuf ? » ; 2.2 : estimation d'un produit scanné sans valeurs ; 2.3 : détail par repas ; 2.4 : pesée du matin ; 2.4.1 : correctifs de l'audit du 05/12). Le détail des évolutions est dans [CHANGELOG.md](CHANGELOG.md).
 
 Pour une nouvelle version, mettre à jour `package.json` (`npm version minor --no-git-tag-version` pour une nouvelle fonctionnalité, `patch` pour un correctif, `major` pour une refonte) ajouter une entrée au CHANGELOG, et écrire les notes pour l'utilisateur dans `frontend/features/whats-new/releaseNotes.ts` (affichées par la fenêtre « Quoi de neuf ? » ; un test refuse une version sans notes). La version affichée dans l'app en découle automatiquement.
 
@@ -172,7 +172,7 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
 | `20261205141520` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
 | `20261205150240` | Audit B-10 : rapports d'erreur anonymes (`client_errors`) : écriture seule, 30 par heure au plus, conservés 30 jours |
-| `20261205180000` | Audit B-13 : `claim_due_reminders` marque pesée et journal dans un seul `UPDATE` (les deux rappels partent au même passage) (**pas encore appliquée en production** ; le fichier prendra la version enregistrée par Supabase) |
+| `20261205152102` | Audit B-13 : `claim_due_reminders` marque pesée et journal dans un seul `UPDATE` (les deux rappels partent au même passage) |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 
@@ -311,7 +311,7 @@ Onglet « Recettes » de « Ajouter un aliment » :
 
 ## Pied de page et page « À propos »
 
-- **Pied de page** sous chaque vue et sur l'écran de connexion : « CalTrack v2.4.0 · Guide · À propos · Vos données · Sources ». Une fois connecté, il cite aussi les sources nutritionnelles (Ciqual, Open Food Facts).
+- **Pied de page** sous chaque vue et sur l'écran de connexion : « CalTrack v2.4.1 · Guide · À propos · Vos données · Sources ». Une fois connecté, il cite aussi les sources nutritionnelles (Ciqual, Open Food Facts).
 - **Page « À propos »** en quatre sections : l'application (version), santé (estimations, pas un dispositif médical), vos données (ce qui est enregistré, où, qui y a accès, combien de temps ; liens vers l'export et la suppression une fois connecté) et sources (Ciqual sous Licence Ouverte 2.0, Open Food Facts sous ODbL, formules utilisées). Chaque lien du pied de page ouvre la page sur sa section.
 - **Version** : lue dans `package.json` au build (`__APP_VERSION__`, exposée par `frontend/app/appInfo.ts`) ; changer `version` suffit.
 
