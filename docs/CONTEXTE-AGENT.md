@@ -242,9 +242,9 @@ Le détail est dans `CHANGELOG.md`.
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). La
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
-  18 points (`B-01` à `B-18`). **B-01, B-02 et B-03 corrigés le 05/12** sur
-  `dev` (PR brouillon #73) ; la migration de B-01 est déjà appliquée en
-  production (05/12). Voir § 8.
+  18 points (`B-01` à `B-18`). **B-01, B-02, B-03, B-05 et B-06 corrigés le
+  05/12** sur `dev` (PR brouillon #73). La migration de B-01 est appliquée en
+  production ; celle de B-05 et B-06 **pas encore**. Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -267,8 +267,9 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 98 fichiers et 1038 tests Vitest, 68 tests Playwright, 177 vérifications
-  SQL, tous verts sur le PC le 05/12 (et en CI jusqu'à 2.4.0) (Linux, Node 22). Sur le PC Windows de l'utilisateur,
+- Tests : 98 fichiers et 1056 tests Vitest, 68 tests Playwright, 187 vérifications
+  SQL (15 fichiers), tous verts sur le PC le 05/12 (en CI sous Linux et
+  Node 22 jusqu'à 2.4.0). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
 
 ## 8. À faire
@@ -277,23 +278,33 @@ Le détail est dans `CHANGELOG.md`.
 
 Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
 
-**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : les trois points importants.
+**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01, B-02, B-03, B-05, B-06.
 
 - **B-01** : migration `20261205132300_nutrition_limits.sql` (limite
   1 000 kcal/100 g sur `favorite_foods` et `recipe_ingredients`), **appliquée
   en production le 05/12** (contraintes vérifiées, fichier renommé avec la
   version enregistrée), et constantes communes
-  `frontend/features/foods/nutritionLimits.ts`. Les formulaires n'utilisent
-  pas encore ces constantes : c'est B-05.
+  `frontend/features/foods/nutritionLimits.ts`.
 - **B-02** : `App.tsx` suit le changement de jour (`visibilitychange`,
   `focus`) ; une date choisie à la main reste.
 - **B-03** : `frontend/app/staleBuild.ts` (branché dans `main.tsx`) recharge
   une fois sur `vite:preloadError`, une minute au moins entre deux
   rechargements ; `AppErrorBoundary` annonce une nouvelle version (voir § 9
   pour `preventDefault`).
+- **B-05** : limites dans `nutritionLimits.ts` (1 000 kcal et 100 g par
+  nutriment pour 100 g, 5 000 g de quantité), utilisées par la saisie
+  manuelle (message dès la saisie, car le bouton « Ajouter » est alors
+  désactivé), la quantité de la recherche, la modification du journal et les
+  recettes. Open Food Facts : valeurs impossibles = produit sans valeurs.
+- **B-06** : un aliment public n'a pas de propriétaire
+  (`foods_public_has_no_owner`).
+- B-05 et B-06 partagent la migration `…_foods_limits_and_public.sql`
+  (limites hautes sur `foods`, B-06). **Reste à faire** : l'appliquer en
+  production (`apply_migration`), puis renommer le fichier et la ligne du
+  README avec la version enregistrée. Nom provisoire : `20261205150000`.
 
-Ordre conseillé pour la suite : une version **2.4.1** avec B-01, B-02, B-03, B-05, B-06,
-B-11, B-15, B-17, B-18 ; puis B-04 (service worker) et B-07 (proxy) ; B-09
+Ordre conseillé pour la suite : une version **2.4.1** avec, en plus des
+points ci-dessus, B-11, B-15, B-17, B-18 ; puis B-04 (service worker) et B-07 (proxy) ; B-09
 est à faire par l'utilisateur dans Supabase.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
@@ -526,7 +537,7 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 | `README.md` | Installation, variables d'environnement, tests, fonctionnalités, déploiement |
 | `docs/ARCHITECTURE.md` | Dossiers, « où trouver quoi », trajet d'une donnée, ajouter une fonctionnalité |
 | `docs/AUDIT-2026-11-27.md` | Audit complet du code : 30 problèmes et leur correctif, par priorité |
-| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-03 corrigés le 05/12 |
+| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-03, B-05 et B-06 corrigés le 05/12 |
 | `docs/design-system.md` | Couleurs par rôle, composants, règles de contraste |
 | `docs/emails.md` | Emails Supabase Auth, SMTP, modèles français |
 | `docs/superpowers/specs/` | Specs : UI phase 2, recettes, eau, À propos, Guide, ajouts à la suite, nouveautés, produit similaire |

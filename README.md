@@ -170,6 +170,7 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261128001654` | Audit : photos de profil privées (URL signées), URL existantes converties en chemins, `profile_picture_url` limité à un chemin dans le dossier du propriétaire |
 | `20261128124207` | Moment de la pesée (`weight_logs.moment` : `morning` par défaut, ou `later`) |
 | `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
+| `20261205150000` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 
@@ -194,6 +195,7 @@ Rejouer toutes les migrations sur une base vierge donne un schéma identique à 
 | `11_audit_2026_11_27.sql` | Audit : politiques RLS sans `auth.uid()` ligne par ligne, index, table supprimée, adresses push (dont 3 tentatives de contournement), photos privées et isolées |
 | `12_weigh_in_moment.sql` | Moment de la pesée : matin par défaut, valeur inconnue refusée, moment conservé sans envoi |
 | `13_nutrition_limits.sql` | Favori et ingrédient de recette à 901 kcal/100 g acceptés, à 1 001 refusés |
+| `14_foods_limits_and_public.sql` | Aliment personnel : valeurs impossibles refusées (création et modification), publication refusée ; aliment de base public accepté |
 
 Outils (`backend/supabase/tests/helpers.sql`) : `test.create_user('nom')`, `test.login(test.uid('nom'))` puis `SET ROLE authenticated` pour agir comme l'API, `test.ok(condition, 'message')`, `test.raises($$ SQL $$, 'SQLSTATE', 'message')`.
 
