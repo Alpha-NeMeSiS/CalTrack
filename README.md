@@ -169,6 +169,10 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261128000412` | Audit : adresses d'abonnement push limitées aux services des navigateurs |
 | `20261128001654` | Audit : photos de profil privées (URL signées), URL existantes converties en chemins, `profile_picture_url` limité à un chemin dans le dossier du propriétaire |
 | `20261128124207` | Moment de la pesée (`weight_logs.moment` : `morning` par défaut, ou `later`) |
+| `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
+| `20261205141520` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
+| `20261205150240` | Audit B-10 : rapports d'erreur anonymes (`client_errors`) : écriture seule, 30 par heure au plus, conservés 30 jours |
+| `20261205180000` | Audit B-13 : `claim_due_reminders` marque pesée et journal dans un seul `UPDATE` (les deux rappels partent au même passage) (**pas encore appliquée en production** ; le fichier prendra la version enregistrée par Supabase) |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 
@@ -185,13 +189,16 @@ Rejouer toutes les migrations sur une base vierge donne un schéma identique à 
 | `03_constraints.sql` | Bornes et unicités (profil, pesées, journal, objectifs, aliments, favoris, préférences) |
 | `04_weigh_in.sql` | Une pesée remise à jour garde la composition du jour |
 | `05_delete_account.sql` | `delete_my_account()` efface tout le compte connecté et rien d'autre |
-| `06_reminders.sql` | Rappels push dus à l'heure locale, une fois par jour, pas si l'action est faite ; réservés à la tâche planifiée |
+| `06_reminders.sql` | Rappels push dus à l'heure locale, une fois par jour, pas si l'action est faite ; pesée et journal à la même heure partent ensemble ; réservés à la tâche planifiée |
 | `07_recipes.sql` | Recettes et ingrédients isolés par compte, enregistrement en une opération |
 | `08_water.sql` | Prises d'eau isolées par compte, quantités et objectif bornés |
 | `09_tour_and_version.sql` | Visite guidée et version vue : vides par défaut, modifiables seulement sur son compte |
 | `10_foods_values_estimated.sql` | Valeurs estimées : `false` par défaut, modifiables seulement sur ses aliments |
 | `11_audit_2026_11_27.sql` | Audit : politiques RLS sans `auth.uid()` ligne par ligne, index, table supprimée, adresses push (dont 3 tentatives de contournement), photos privées et isolées |
 | `12_weigh_in_moment.sql` | Moment de la pesée : matin par défaut, valeur inconnue refusée, moment conservé sans envoi |
+| `13_nutrition_limits.sql` | Favori et ingrédient de recette à 901 kcal/100 g acceptés, à 1 001 refusés |
+| `14_foods_limits_and_public.sql` | Aliment personnel : valeurs impossibles refusées (création et modification), publication refusée ; aliment de base public accepté |
+| `15_client_errors.sql` | Rapports d'erreur : écrits par un visiteur ou un utilisateur, jamais relus ni modifiés par l'API, anonymes, tailles bornées, date du serveur, 30 jours de conservation, 30 par heure au plus |
 
 Outils (`backend/supabase/tests/helpers.sql`) : `test.create_user('nom')`, `test.login(test.uid('nom'))` puis `SET ROLE authenticated` pour agir comme l'API, `test.ok(condition, 'message')`, `test.raises($$ SQL $$, 'SQLSTATE', 'message')`.
 

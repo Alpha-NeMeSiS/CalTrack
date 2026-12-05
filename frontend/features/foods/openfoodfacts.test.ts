@@ -150,6 +150,47 @@ describe('searchOFF', () => {
   });
 });
 
+// Audit B-05 : les fiches Open Food Facts contiennent des erreurs de saisie
+// (kJ dans la case kcal, grammes impossibles). Un produit aux valeurs
+// impossibles est traité comme un produit sans valeurs.
+describe('valeurs impossibles', () => {
+  const impossible = { 'energy-kcal_100g': 2250, proteins_100g: 8, fat_100g: 30, carbohydrates_100g: 60 };
+
+  it('recherche : produit proposé sans valeurs, sa fiche sera chargée au choix', async () => {
+    mockFetchJson({ products: [{ code: '3000000000001', product_name: 'Biscuits', nutriments: impossible }] });
+    const [food] = await searchOFF('biscuits');
+    expect(food).toMatchObject({ offCode: '3000000000001', valuesPending: true, kcal_per_100g: 0, fat_g: 0 });
+  });
+
+  it('recherche : un produit sans code-barres aux valeurs impossibles est écarté', async () => {
+    mockFetchJson({ products: [{ product_name: 'Biscuits', nutriments: { ...impossible, proteins_100g: 250 } }] });
+    expect(await searchOFF('biscuits')).toEqual([]);
+  });
+
+  it('scan : produit traité comme sans valeurs (saisie ou estimation proposée)', async () => {
+    mockFetchJson({ product: { code: '3000000000001', product_name: 'Biscuits', nutriments: impossible } });
+    expect(await fetchOFFProduct('3000000000001')).toEqual({ status: 'no_nutrition', code: '3000000000001', name: 'Biscuits' });
+  });
+
+  it('scan : garde les valeurs « préparé » si seules celles « tel que vendu » sont impossibles', async () => {
+    mockFetchJson({
+      product: {
+        code: '3000000000002',
+        product_name: 'Soupe déshydratée',
+        nutriments: {
+          ...impossible,
+          'energy-kcal_prepared_100g': 45,
+          proteins_prepared_100g: 1.2,
+          fat_prepared_100g: 1.5,
+          carbohydrates_prepared_100g: 6.5,
+        },
+      },
+    });
+    const result = await fetchOFFProduct('3000000000002');
+    expect(result).toMatchObject({ status: 'found', food: { kcal_per_100g: 45, fat_g: 1.5 } });
+  });
+});
+
 describe('fetchOFFProduct', () => {
   it('interroge le proxy Netlify avec le code-barres', async () => {
     const fetchMock = mockFetchJson({ product: { code: '3017620422003', nutriments: { 'energy-kcal_100g': 539 } } });

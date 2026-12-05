@@ -12,7 +12,8 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import webpush from 'npm:web-push@3.6.7';
-import { buildReminderMessage, buildTestMessage, DueReminder, isSubscriptionGone, PushMessage } from './reminders.ts';
+import { buildTestMessage, DueReminder, isSubscriptionGone, PushMessage } from './reminders.ts';
+import { postPush, PushRequest, sendDueReminders, SendResult } from './sending.ts';
 
 const VAPID_SUBJECT = 'https://caltrack-ap.netlify.app';
 /** Durée de vie d'une notification non délivrée (appareil éteint) */
@@ -56,7 +57,7 @@ async function getVapidKeys(): Promise<VapidKeys> {
 }
 
 /** Envoie un message à tous les appareils d'un utilisateur */
-async function sendToUser(userId: string, message: PushMessage, keys: VapidKeys) {
+async function sendToUser(userId: string, message: PushMessage, keys: VapidKeys): Promise<SendResult> {
   const result = { sent: 0, removed: 0, failed: 0 };
   const { data: subscriptions, error } = await admin
     .from('push_subscriptions')
@@ -77,11 +78,8 @@ async function sendToUser(userId: string, message: PushMessage, keys: VapidKeys)
           vapidDetails: { subject: VAPID_SUBJECT, publicKey: keys.public_key, privateKey: keys.private_key },
         }
       );
-      const response = await fetch(request.endpoint, {
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-      });
+      // 10 s au plus par envoi (audit B-14)
+      const response = await postPush(request as PushRequest);
 
       if (response.ok) {
         result.sent += 1;
@@ -106,19 +104,16 @@ async function handleCron(secret: string) {
   if (error) throw error;
   if (allowed !== true) return json({ error: 'Accès refusé' }, 401);
 
-  const { data: due, error: claimError } = await admin.rpc('claim_due_reminders');
-  if (claimError) throw claimError;
-  const reminders = (due as DueReminder[] | null) ?? [];
-  const totals = { due: reminders.length, sent: 0, removed: 0, failed: 0 };
-  if (reminders.length === 0) return json(totals);
-
-  const keys = await getVapidKeys();
-  for (const reminder of reminders) {
-    const result = await sendToUser(reminder.user_id, buildReminderMessage(reminder), keys);
-    totals.sent += result.sent;
-    totals.removed += result.removed;
-    totals.failed += result.failed;
-  }
+  // Ordre des étapes, délai et envois en parallèle : voir sending.ts (audit B-14)
+  const totals = await sendDueReminders({
+    getVapidKeys,
+    claimDueReminders: async () => {
+      const { data: due, error: claimError } = await admin.rpc('claim_due_reminders');
+      if (claimError) throw claimError;
+      return (due as DueReminder[] | null) ?? [];
+    },
+    sendToUser,
+  });
   return json(totals);
 }
 

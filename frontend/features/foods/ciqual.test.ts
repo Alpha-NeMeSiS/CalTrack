@@ -125,6 +125,44 @@ describe('loadCiqual', () => {
     expect(await loadCiqual()).toHaveLength(dataset.length);
   });
 
+  // Audit B-15 : deux recherches rapides téléchargeaient le fichier (586 ko) deux fois
+  it('deux recherches simultanées ne téléchargent le fichier qu’une fois', async () => {
+    const fetchMock = mockFetch(JSON.stringify(dataset));
+    const { searchCiqual } = await loadModule();
+
+    const [pomme, tomate] = await Promise.all([searchCiqual('pomme'), searchCiqual('tomate')]);
+    expect(pomme).toHaveLength(3);
+    expect(tomate.map((f) => f.name)).toEqual(['Tomate']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Audit B-15 : un échec mettait en mémoire une liste vide pour toute la
+  // session (plus aucun résultat Ciqual sans recharger la page)
+  it('réessaie après un téléchargement en erreur (échec non mémorisé)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, text: () => Promise.resolve('') })
+      .mockResolvedValueOnce({ ok: true, text: () => Promise.resolve(JSON.stringify(dataset)) });
+    vi.stubGlobal('fetch', fetchMock);
+    const { searchCiqual } = await loadModule();
+
+    expect(await searchCiqual('pomme')).toEqual([]);
+    expect(await searchCiqual('pomme')).toHaveLength(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('réessaie après une coupure réseau (échec non mémorisé)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({ ok: true, text: () => Promise.resolve(JSON.stringify(dataset)) });
+    vi.stubGlobal('fetch', fetchMock);
+    const { searchCiqual } = await loadModule();
+
+    await expect(searchCiqual('pomme')).rejects.toThrow('Failed to fetch');
+    expect(await searchCiqual('pomme')).toHaveLength(3);
+  });
+
   it('renvoie une liste vide si le téléchargement échoue', async () => {
     mockFetch('', false);
     const { loadCiqual, searchCiqual } = await loadModule();

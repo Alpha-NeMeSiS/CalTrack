@@ -55,7 +55,10 @@ export interface Profile {
   /** Identité (migration 20261108125514) : facultatifs */
   first_name?: string | null;
   last_name?: string | null;
-  /** URL publique de la photo (stockage « profile-pictures ») */
+  /**
+   * Chemin de la photo dans le stockage privé « profile-pictures »
+   * (« <id utilisateur>/<fichier> »), affichée par URL signée depuis l'audit A-02
+   */
   profile_picture_url?: string | null;
   created_at: string;
   updated_at: string;

@@ -35,15 +35,16 @@ self.addEventListener('activate', (event) => {
       // Audit A-14 : les fichiers de /assets/ sont versionnés par Vite (leur nom
       // change à chaque déploiement) et servis « cache d'abord ». Comme
       // CACHE_NAME ne bouge pas, rien ne les supprimait jamais : le cache
-      // grossissait sans limite sur l'appareil. On retire ceux que la page
-      // d'accueil ne référence plus.
+      // grossissait sans limite sur l'appareil. On retire ceux que la version
+      // en cours n'utilise plus.
       const cache = await caches.open(CACHE_NAME);
       const shell = await cache.match('/');
       if (shell) {
         const html = await shell.clone().text();
+        const kept = await currentAssets(cache, html);
         const stale = (await cache.keys()).filter((request) => {
           const { pathname } = new URL(request.url);
-          return pathname.startsWith('/assets/') && !html.includes(pathname);
+          return pathname.startsWith('/assets/') && !kept.has(pathname);
         });
         await Promise.all(stale.map((request) => cache.delete(request)));
       }
@@ -52,6 +53,34 @@ self.addEventListener('activate', (event) => {
     })()
   );
 });
+
+/**
+ * Fichiers de /assets/ en cache utilisés par la version en cours : ceux que la
+ * page d'accueil cite, puis, de proche en proche, ceux que citent ces fichiers.
+ * Audit B-04 : les écrans chargés à la demande (Tendances, Réglages…) ne sont
+ * cités que par le fichier JS principal, sous la forme « ./WeeklyTrends-xxx.js »
+ * ou « assets/WeeklyTrends-xxx.js » : on cherche donc le nom du fichier seul.
+ */
+async function currentAssets(cache, html) {
+  const cached = (await cache.keys())
+    .map((request) => new URL(request.url).pathname)
+    .filter((pathname) => pathname.startsWith('/assets/'));
+  const kept = new Set();
+  const toRead = [html];
+  while (toRead.length > 0) {
+    const text = toRead.pop();
+    for (const pathname of cached) {
+      if (kept.has(pathname) || !text.includes(pathname.slice('/assets/'.length))) continue;
+      kept.add(pathname);
+      // Seuls le JS et le CSS citent d'autres fichiers (pas les images ni le WebAssembly)
+      if (/\.(js|css)$/.test(pathname)) {
+        const response = await cache.match(pathname);
+        if (response) toRead.push(await response.text());
+      }
+    }
+  }
+  return kept;
+}
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);

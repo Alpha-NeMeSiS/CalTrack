@@ -1,9 +1,9 @@
 // Logo cliquable : retour au tableau de bord, sur la date du jour
 // (spec 2026-11-28-journal-detail-repas).
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { PreferencesContext, PreferencesContextValue } from './contexts/preferencesContextValue';
 import { DEFAULT_PREFERENCES } from '../features/settings/preferences';
@@ -79,5 +79,53 @@ describe('App : le logo ramène au tableau de bord du jour', () => {
 
     await user.click(screen.getByRole('button', { name: /^CalTrack\s+Suivi calorique personnalisé\s*,\s*retour au tableau de bord$/ }));
     expect(screen.getByText(`Journal du ${getTodayDate()}`)).toBeInTheDocument();
+  });
+});
+
+// Audit B-02 : une application installée (PWA) n'est presque jamais relancée,
+// elle revient au premier plan. Le journal doit alors passer au nouveau jour,
+// sinon les repas du matin sont notés sur la veille.
+describe('App : retour sur l’application après minuit', () => {
+  beforeEach(() => {
+    // Seule l'horloge est simulée : les minuteries restent réelles
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 5, 23, 50));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** L'application revient au premier plan à la date donnée */
+  function returnToAppAt(date: Date) {
+    vi.setSystemTime(date);
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+  }
+
+  it('le journal du jour passe au lendemain', async () => {
+    render(<App />);
+    expect(await screen.findByText('Journal du 2026-12-05')).toBeInTheDocument();
+
+    returnToAppAt(new Date(2026, 11, 6, 7, 30));
+    expect(screen.getByText('Journal du 2026-12-06')).toBeInTheDocument();
+  });
+
+  it('une journée passée choisie à la main reste affichée', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Aller au 1er janvier 2020' }));
+
+    returnToAppAt(new Date(2026, 11, 6, 7, 30));
+    expect(screen.getByText('Journal du 2020-01-01')).toBeInTheDocument();
+  });
+
+  it('le même jour, rien ne change', async () => {
+    render(<App />);
+    expect(await screen.findByText('Journal du 2026-12-05')).toBeInTheDocument();
+
+    returnToAppAt(new Date(2026, 11, 5, 23, 59));
+    expect(screen.getByText('Journal du 2026-12-05')).toBeInTheDocument();
   });
 });

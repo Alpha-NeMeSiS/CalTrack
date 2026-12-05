@@ -175,6 +175,45 @@ describe('service worker : activation', () => {
   });
 });
 
+// Audit B-04 : les écrans chargés à la demande (Tendances, Réglages…) ne sont
+// pas cités par la page d'accueil, seulement par le fichier JS principal, et
+// sous la forme « ./WeeklyTrends-xxx.js » ou « assets/WeeklyTrends-xxx.js ».
+describe('service worker : activation, écrans chargés à la demande', () => {
+  const MAIN_JS = 'const t=()=>import("./WeeklyTrends-NOUVEAU.js");const d=["assets/zxing_reader-NOUVEAU.js"];';
+
+  function loadWithLazyScreens() {
+    return loadServiceWorker({
+      '/': '<script src="/assets/index-NOUVEAU.js"></script>',
+      '/assets/index-NOUVEAU.js': MAIN_JS,
+      '/assets/WeeklyTrends-NOUVEAU.js': 'écran Tendances',
+      '/assets/WeeklyTrends-ANCIEN.js': 'ancien écran Tendances',
+      '/assets/zxing_reader-NOUVEAU.js': 'fetch(new URL("zxing_reader-NOUVEAU.wasm", import.meta.url))',
+      '/assets/zxing_reader-NOUVEAU.wasm': 'binaire',
+      '/assets/zxing_reader-ANCIEN.wasm': 'ancien binaire',
+    });
+  }
+
+  it('GARDE les écrans de la version en cours cités par le fichier JS principal', async () => {
+    const harness = loadWithLazyScreens();
+    await dispatch(harness, 'activate');
+    expect(harness.cache.paths()).toContain('/assets/WeeklyTrends-NOUVEAU.js');
+    expect(harness.cache.paths()).toContain('/assets/zxing_reader-NOUVEAU.js');
+  });
+
+  it('GARDE aussi les fichiers cités par un écran gardé (module WebAssembly du scanner)', async () => {
+    const harness = loadWithLazyScreens();
+    await dispatch(harness, 'activate');
+    expect(harness.cache.paths()).toContain('/assets/zxing_reader-NOUVEAU.wasm');
+  });
+
+  it('purge les écrans des anciennes versions', async () => {
+    const harness = loadWithLazyScreens();
+    await dispatch(harness, 'activate');
+    expect(harness.cache.paths()).not.toContain('/assets/WeeklyTrends-ANCIEN.js');
+    expect(harness.cache.paths()).not.toContain('/assets/zxing_reader-ANCIEN.wasm');
+  });
+});
+
 describe('service worker : clic sur une notification', () => {
   it('n’ouvre qu’un chemin interne, jamais un domaine extérieur', async () => {
     const harness = loadServiceWorker();

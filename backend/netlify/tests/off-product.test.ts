@@ -1,12 +1,17 @@
 // @vitest-environment node
 // Placé hors de backend/netlify/functions/ : Netlify y traiterait chaque fichier comme une fonction.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handler } from '../functions/off-product';
+import { OFF_USER_AGENT } from '../lib/productNutrition';
 import { resetRateLimit } from '../lib/rateLimit';
+import { silentServer, useFakeClock, watch } from './silentServer';
 
 const fetchMock = vi.fn();
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   fetchMock.mockReset();
   // Voir off-search.test.ts : le compteur de débit est en mémoire.
@@ -118,5 +123,37 @@ describe('off-product', () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: 0 }), { status: 404 }));
     expect((await call('3245678901236')).statusCode).toBe(404);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Audit B-07 : sans délai, le scanner restait en attente aussi longtemps
+  // qu'Open Food Facts ne répondait pas.
+  it('renvoie 503 en moins de 7 s si Open Food Facts ne répond pas', async () => {
+    useFakeClock();
+    fetchMock.mockImplementation(silentServer());
+
+    const pending = call('3017620422003');
+    const state = watch(pending);
+    await vi.advanceTimersByTimeAsync(7000);
+
+    expect(state.settled).toBe(true);
+    const response = await pending;
+    expect(response.statusCode).toBe(503);
+    expect(JSON.parse(response.body)).toEqual({ error: 'unavailable' });
+  });
+});
+
+// Audit B-17 : Open Food Facts demande un vrai contact, pour pouvoir prévenir
+// avant de bloquer. L'adresse support@caltrack.app n'appartenait pas au projet.
+describe('en-tête User-Agent envoyé à Open Food Facts', () => {
+  it('donne l’adresse du site comme contact, avec la version de CalTrack', () => {
+    const { version } = JSON.parse(readFileSync(join(__dirname, '../../../package.json'), 'utf8')) as { version: string };
+    const [major, minor] = version.split('.');
+    expect(OFF_USER_AGENT).toBe(`CalTrack/${major}.${minor} (+https://caltrack-ap.netlify.app)`);
+  });
+
+  it('fiche produit : même en-tête que la recherche', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: 0 }), { status: 404 }));
+    await call('3017620422003');
+    expect(fetchMock.mock.calls[0][1].headers['User-Agent']).toBe(OFF_USER_AGENT);
   });
 });

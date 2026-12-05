@@ -93,16 +93,20 @@ const ADVANCED_QUERY = /[:"()]|\b(?:AND|OR)\b/;
  * acceptée que si l'appelant la demande explicitement : c'est le cas des
  * « produits similaires » (frontend/features/foods/similarProducts.ts).
  *
+ * Audit B-11 : sans aucun mot utilisable (petits mots, signes seuls), la saisie
+ * partait encore telle quelle (« a:(b) »). On ne cherche plus rien : null.
+ *
  * @param allowAdvanced true quand la requête est construite par l'application
+ * @returns la requête, ou null s'il n'y a rien à chercher
  */
-export function buildSearchQuery(input: string, allowAdvanced = false): string {
+export function buildSearchQuery(input: string, allowAdvanced = false): string | null {
   if (allowAdvanced && ADVANCED_QUERY.test(input)) return input;
   const words = input
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length >= 2 && !STOP_WORDS.has(word))
     .slice(0, MAX_WORDS);
-  if (words.length === 0) return input;
+  if (words.length === 0) return null;
   return words
     .map((word) => {
       const forms = [...new Set([word, word.charAt(0).toUpperCase() + word.slice(1)])];
@@ -145,8 +149,14 @@ export async function handler(event: NetlifyEvent): Promise<NetlifyResponse> {
     return json(200, successHeaders, { products: [] });
   }
 
+  // Rien à chercher (petits mots ou signes seulement) : pas d'appel à OFF
+  const query = buildSearchQuery(q, event.queryStringParameters?.mode === 'advanced');
+  if (query === null) {
+    return json(200, successHeaders, { products: [] });
+  }
+
   const params = new URLSearchParams({
-    q: buildSearchQuery(q, event.queryStringParameters?.mode === 'advanced'),
+    q: query,
     langs: 'fr',
     page_size: pageSize(event.queryStringParameters?.size),
     fields: OFF_FIELDS,

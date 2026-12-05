@@ -56,3 +56,44 @@ SELECT test.login(test.uid('alice'));
 SET ROLE authenticated;
 SELECT test.raises($$ SELECT * FROM public.claim_due_reminders(now()) $$, '42501', 'claim_due_reminders refusé aux utilisateurs connectés');
 RESET ROLE;
+
+-- Audit B-13 : pesée et journal dus au même passage. Deux UPDATE de la même
+-- ligne dans une requête : Postgres n'en appliquait qu'un, et le second rappel
+-- partait 15 min plus tard.
+SELECT test.create_user('david');  -- Paris, pesée et journal à 21:00
+INSERT INTO public.user_preferences (user_id, timezone, reminder_weigh_in_time, reminder_log_time)
+VALUES (test.uid('david'), 'Europe/Paris', '21:00', '21:00');
+INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+VALUES (test.uid('david'), 'https://fcm.googleapis.com/fcm/send/david', repeat('k', 60), repeat('d', 16));
+
+-- 20:10 UTC = 21:10 à Paris
+CREATE TEMP TABLE together AS
+  SELECT * FROM public.claim_due_reminders('2026-11-08 20:10:00+00') WHERE user_id = test.uid('david');
+SELECT test.ok(
+  (SELECT count(*) = 2 FROM together WHERE kind IN ('weigh_in', 'log')),
+  'pesée et journal dus au même passage : les deux rappels partent'
+);
+SELECT test.ok(
+  (SELECT reminder_weigh_in_sent_on = '2026-11-08' AND reminder_log_sent_on = '2026-11-08'
+   FROM public.user_preferences WHERE user_id = test.uid('david')),
+  'les deux rappels sont marqués envoyés'
+);
+SELECT test.ok(
+  NOT EXISTS (SELECT 1 FROM public.claim_due_reminders('2026-11-08 20:40:00+00') WHERE user_id = test.uid('david')),
+  'ni l''un ni l''autre ne repart au passage suivant'
+);
+
+-- Le lendemain, la pesée est déjà faite : seul le journal part
+INSERT INTO public.weight_logs (user_id, date, weight_kg) VALUES (test.uid('david'), '2026-11-09', 72);
+CREATE TEMP TABLE next_day AS
+  SELECT * FROM public.claim_due_reminders('2026-11-09 20:10:00+00') WHERE user_id = test.uid('david');
+SELECT test.ok(
+  (SELECT count(*) = 1 FROM next_day WHERE kind = 'log')
+  AND (SELECT count(*) = 1 FROM next_day),
+  'pesée faite : seul le rappel du journal part'
+);
+SELECT test.ok(
+  (SELECT reminder_weigh_in_sent_on = '2026-11-08' AND reminder_log_sent_on = '2026-11-09'
+   FROM public.user_preferences WHERE user_id = test.uid('david')),
+  'seul le rappel envoyé est marqué'
+);

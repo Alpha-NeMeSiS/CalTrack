@@ -89,6 +89,13 @@ export function OnboardingForm() {
       return;
     }
 
+    // Audit B-18 : profiles.email est obligatoire. Sans adresse (ne devrait pas
+    // arriver : l'inscription se fait par email), la base refuserait le profil.
+    if (!user.email) {
+      setError('Adresse email du compte introuvable. Déconnectez-vous, puis reconnectez-vous.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -106,7 +113,7 @@ export function OnboardingForm() {
       // échoué ensuite, renvoyer le formulaire ne bloque plus sur une clé dupliquée.
       const { error: profileError } = await supabase
         .from('profiles')
-        .upsert({ id: user.id, email: user.email!, ...userProfile }, { onConflict: 'id' });
+        .upsert({ id: user.id, email: user.email, ...userProfile }, { onConflict: 'id' });
 
       if (profileError) throw profileError;
 

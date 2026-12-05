@@ -297,6 +297,22 @@ describe('Dashboard', () => {
       expect(getOperationArgs(updateCall, 'update')?.[0]).toMatchObject({ qty_grammes: 200, kcal: 330, protein_g: 62, meal_type: 'dinner' });
     });
 
+    it('refuse une quantité de plus de 5 000 g avec un message clair (audit B-05)', async () => {
+      setEntries([makeEntry({ id: 'e1', qty_grammes: 150 })]);
+      render(<Dashboard activeDate="2025-01-10" />);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Modifier Poulet rôti' }));
+      const form = within(screen.getByRole('form', { name: 'Modifier Poulet rôti' }));
+      const qty = form.getByLabelText('Quantité (g)');
+      await user.clear(qty);
+      await user.type(qty, '80000');
+      await user.click(form.getByRole('button', { name: 'Enregistrer' }));
+
+      expect(await form.findByRole('alert')).toHaveTextContent('La quantité ne peut pas dépasser 5 000 g.');
+      expect(supabaseMock.callsFor('entries', 'update')).toHaveLength(0);
+    });
+
     it('copie les repas de la veille', async () => {
       supabaseMock.setHandler((call) => {
         if (call.table !== 'entries') return { data: null, error: null };

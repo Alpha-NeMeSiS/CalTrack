@@ -46,12 +46,12 @@ describe('en-têtes de sécurité', () => {
     expect(scriptSrc).toContain("'wasm-unsafe-eval'");
   });
 
-  it('autorise les deux domaines des polices Google', () => {
-    // La feuille de style vient de fonts.googleapis.com et référence les
-    // fichiers de police sur fonts.gstatic.com : les deux sont nécessaires.
-    expect(indexHtml).toContain('https://fonts.googleapis.com');
-    expect(directive('style-src')).toContain('https://fonts.googleapis.com');
-    expect(directive('font-src')).toContain('https://fonts.gstatic.com');
+  it('ne charge rien depuis Google Fonts : les polices sont servies par CalTrack', () => {
+    // Audit B-08 : à chaque visite, l'adresse IP du visiteur partait chez Google
+    expect(indexHtml).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    expect(directive('style-src')).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(directive('font-src')).toEqual(["'self'"]);
   });
 
   it('autorise Supabase et les images Open Food Facts', () => {
