@@ -26,6 +26,7 @@ import { AddEntryModal } from './AddEntryModal';
 import { MealBreakdownDialog } from './MealBreakdownDialog';
 import { GuidedTour, TourFinishReason } from '../tour/GuidedTour';
 import { TOUR_STEPS } from '../tour/tour';
+import { quantityTooHighMessage } from '../foods/nutritionLimits';
 
 interface DashboardProps {
   activeDate?: string;
@@ -215,8 +216,14 @@ export function Dashboard({
   const handleUpdateEntry = async (entry: Entry) => {
     if (!editing) return;
     const quantity = Number(editing.quantity.replace(',', '.'));
-    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 5000) {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
       setEditError('La quantité doit être un nombre de grammes supérieur à 0.');
+      return;
+    }
+    // Audit B-05 : le message disait « supérieur à 0 » pour 80 000 g
+    const tooHigh = quantityTooHighMessage(quantity);
+    if (tooHigh) {
+      setEditError(tooHigh);
       return;
     }
     setSavingEdit(true);

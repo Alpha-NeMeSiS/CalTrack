@@ -258,6 +258,60 @@ describe('AddEntryModal', () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
+  // Audit B-05 : une faute de frappe (9 000 kcal, 80 kg) faussait le bilan du
+  // jour. Le bouton « Ajouter » se désactive : le message dit pourquoi, dès la saisie.
+  // Les milliers sont séparés par une espace fine insécable (U+202F).
+  describe('valeurs impossibles', () => {
+    const setNumber = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    it('valeurs de l’étiquette : plus de 1 000 kcal pour 100 g refusé', async () => {
+      const onAdd = vi.fn();
+      render(<AddEntryModal date="2025-01-10" onAdd={onAdd} onClose={vi.fn()} />);
+      const user = await fillManualForm();
+      await user.click(screen.getByRole('radio', { name: '100 g (étiquette)' }));
+      setNumber('Calories (kcal)', '1200');
+
+      expect(screen.getByLabelText('Calories (kcal)')).toHaveAccessibleDescription(
+        'Valeur trop élevée : 1\u202f000 kcal au plus pour 100 g.'
+      );
+      expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+    });
+
+    it('valeurs de la quantité indiquée : limite rapportée à cette quantité', async () => {
+      render(<AddEntryModal date="2025-01-10" onAdd={vi.fn()} onClose={vi.fn()} />);
+      await fillManualForm();
+      setNumber('Quantité (g)', '50');
+      setNumber('Lipides (g)', '60');
+
+      expect(screen.getByLabelText('Lipides (g)')).toHaveAccessibleDescription('Valeur trop élevée : 50 g au plus pour 50 g.');
+      expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+
+      // Corrigée, la valeur est acceptée
+      setNumber('Lipides (g)', '40');
+      expect(screen.queryByText(/Valeur trop élevée/)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled();
+    });
+
+    it('saisie manuelle : plus de 5 000 g refusé', async () => {
+      render(<AddEntryModal date="2025-01-10" onAdd={vi.fn()} onClose={vi.fn()} />);
+      await fillManualForm();
+      setNumber('Quantité (g)', '80000');
+
+      expect(screen.getByLabelText('Quantité (g)')).toHaveAccessibleDescription('La quantité ne peut pas dépasser 5\u202f000 g.');
+      expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+    });
+
+    it('aliment recherché : plus de 5 000 g refusé', async () => {
+      render(<AddEntryModal date="2025-01-10" onAdd={vi.fn()} onClose={vi.fn()} />);
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Choisir un yaourt' }));
+      setNumber('Quantité (grammes)', '80000');
+
+      expect(screen.getByLabelText('Quantité (grammes)')).toHaveAccessibleDescription('La quantité ne peut pas dépasser 5\u202f000 g.');
+      expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+    });
+  });
+
   it('propose la portion du fabricant par défaut et des portions rapides', async () => {
     const onAdd = vi.fn().mockResolvedValue(true);
     render(<AddEntryModal date="2025-01-10" onAdd={onAdd} onClose={vi.fn()} />);

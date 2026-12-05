@@ -4,7 +4,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fitsNutritionLimits, MAX_GRAMS_PER_100G, MAX_KCAL_PER_100G } from './nutritionLimits';
+import {
+  fitsNutritionLimits,
+  MAX_GRAMS_PER_100G,
+  MAX_KCAL_PER_100G,
+  MAX_QUANTITY_G,
+  nutrientTooHighMessage,
+  quantityTooHighMessage,
+} from './nutritionLimits';
 
 const ROOT = join(__dirname, '../../..');
 const MIGRATIONS = join(ROOT, 'backend/supabase/migrations');
@@ -46,8 +53,42 @@ describe('limites des valeurs nutritionnelles', () => {
     expect(fitsNutritionLimits({ ...oil, carbs_g: -1 })).toBe(false);
   });
 
-  it.each(['favorite_foods', 'recipe_ingredients'])('la base de %s utilise les mêmes limites', (table) => {
+  it.each(['favorite_foods', 'recipe_ingredients', 'foods'])('la base de %s utilise les mêmes limites', (table) => {
     expect(lastConstraintDefinition(`${table}_kcal_per_100g_check`)).toContain(`AND ${MAX_KCAL_PER_100G}`);
     expect(MAX_GRAMS_PER_100G).toBe(100);
+  });
+
+  // Audit B-05 : les aliments personnels n'avaient aucune limite haute en base
+  it.each(['protein_g', 'fat_g', 'carbs_g', 'fiber_g'])('la base de foods limite %s pour 100 g', (column) => {
+    expect(lastConstraintDefinition(`foods_${column}_check`)).toContain(`AND ${MAX_GRAMS_PER_100G}`);
+  });
+});
+
+// Audit B-05 : une faute de frappe (9 000 kcal, 250 g de protéines pour 100 g)
+// faussait le bilan du jour et l'ajustement automatique des calories.
+// Nombres à la française : espace fine insécable (U+202F) entre les milliers
+describe('nutrientTooHighMessage', () => {
+  it('accepte une valeur possible pour 100 g', () => {
+    expect(nutrientTooHighMessage('kcal', 1000, 100)).toBeNull();
+    expect(nutrientTooHighMessage('fat_g', 100, 100)).toBeNull();
+  });
+
+  it('refuse plus de 1 000 kcal ou de 100 g de nutriment pour 100 g', () => {
+    expect(nutrientTooHighMessage('kcal', 1001, 100)).toBe('Valeur trop élevée : 1\u202f000 kcal au plus pour 100 g.');
+    expect(nutrientTooHighMessage('protein_g', 250, 100)).toBe('Valeur trop élevée : 100 g au plus pour 100 g.');
+  });
+
+  it('rapporte la limite à la quantité saisie', () => {
+    expect(nutrientTooHighMessage('kcal', 2500, 250)).toBeNull();
+    expect(nutrientTooHighMessage('kcal', 2600, 250)).toBe('Valeur trop élevée : 2\u202f500 kcal au plus pour 250 g.');
+    expect(nutrientTooHighMessage('fat_g', 60, 50)).toBe('Valeur trop élevée : 50 g au plus pour 50 g.');
+  });
+});
+
+describe('quantityTooHighMessage', () => {
+  it('limite une quantité à 5 000 g, comme la modification du journal et les recettes', () => {
+    expect(MAX_QUANTITY_G).toBe(5000);
+    expect(quantityTooHighMessage(5000)).toBeNull();
+    expect(quantityTooHighMessage(5001)).toBe('La quantité ne peut pas dépasser 5\u202f000 g.');
   });
 });

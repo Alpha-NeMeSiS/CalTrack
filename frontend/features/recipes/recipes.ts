@@ -5,6 +5,7 @@ import type { Entry, Recipe, RecipeIngredient } from '../../shared/supabase';
 import type { MealType } from '../journal/entries';
 import { mostFrequent } from '../foods/foodLibrary';
 import { formatDecimal, formatNumber } from '../../shared/format';
+import { MAX_QUANTITY_G } from '../foods/nutritionLimits';
 
 export type IngredientValues = Pick<
   RecipeIngredient,
@@ -46,7 +47,8 @@ export const RECIPE_LIMITS = {
   servingsMax: 50,
   cookedMax: 20000,
   ingredientsMax: 50,
-  qtyMax: 5000,
+  /** Même limite que la saisie d'un aliment (audit B-05) */
+  qtyMax: MAX_QUANTITY_G,
   /** Portion ajoutée au journal : de 0,5 à 20 parts, par demi-part */
   portionMin: 0.5,
   portionMax: 20,

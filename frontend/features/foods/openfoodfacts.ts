@@ -1,5 +1,6 @@
 import type { NormalizedFood } from './types';
 import { parseServingGrams } from '../journal/entries';
+import { fitsNutritionLimits } from './nutritionLimits';
 
 const OFF_PROXY_SEARCH = '/api/off/search';
 const OFF_PROXY_PRODUCT = '/api/off/product';
@@ -58,12 +59,19 @@ function nutritionFrom(nutriments: OFFNutriments | undefined, basis: NutrimentsB
 
 const hasValues = (values: NutritionValues) => Boolean(values.kcal_per_100g || values.protein_g || values.fat_g || values.carbs_g);
 
+// Audit B-05 : valeurs impossibles (kJ saisis dans la case kcal, plus de 100 g
+// de nutriment pour 100 g) = erreur de la fiche. Le produit est traité comme
+// sans valeurs : l'utilisateur les saisit ou part d'une estimation.
+const usable = (values: NutritionValues) => hasValues(values) && fitsNutritionLimits(values);
+
+const NO_VALUES: NutritionValues = { kcal_per_100g: 0, protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0 };
+
 /** Valeurs « tel que vendu » ; à défaut, le jeu complet « préparé » (jamais un mélange des deux) */
 function nutritionOf(nutriments: OFFNutriments | undefined): NutritionValues {
   const asSold = nutritionFrom(nutriments, '_100g');
-  if (hasValues(asSold)) return asSold;
+  if (usable(asSold)) return asSold;
   const prepared = nutritionFrom(nutriments, '_prepared_100g');
-  return hasValues(prepared) ? prepared : asSold;
+  return usable(prepared) ? prepared : NO_VALUES;
 }
 
 /** Convertit un produit Open Food Facts au format commun de l'application. */

@@ -23,6 +23,12 @@ import { formatWeekdayDate } from '../../shared/date';
 import { cleanBarcodeInput, isValidGtin } from '../foods/barcode';
 import { nutritionOf } from '../foods/similarProducts';
 import { foodLabel, nutritionForQuantity, QuickFood } from '../foods/foodLibrary';
+import {
+  MAX_QUANTITY_G,
+  NutrientField,
+  nutrientTooHighMessage,
+  quantityTooHighMessage,
+} from '../foods/nutritionLimits';
 
 type AddEntryMode = 'search' | 'manual' | 'mine' | 'recipes';
 /** Les valeurs de la saisie manuelle portent sur la quantité indiquée ou sur 100 g (étiquette) */
@@ -64,6 +70,8 @@ const defaultManualForm: ManualFormState = {
 };
 
 const ADD_ERROR = "L'ajout a échoué. Vérifiez votre connexion puis réessayez.";
+
+const NUTRIENT_FIELDS: NutrientField[] = ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'fiber_g'];
 
 function roundToOneDecimal(value: number) {
   return Math.round(value * 10) / 10;
@@ -115,13 +123,34 @@ export function AddEntryModal({ date, onClose, onAdd }: AddEntryModalProps) {
     return () => window.clearTimeout(timer);
   }, [lastAdded]);
 
-  const isSearchQuantityValid = Number.isFinite(quantity) && quantity > 0;
+  // Audit B-05 : au plus 5 000 g, comme la modification d'une ligne du journal
+  const searchQuantityError = quantityTooHighMessage(quantity);
+  const isSearchQuantityValid = Number.isFinite(quantity) && quantity > 0 && quantity <= MAX_QUANTITY_G;
   const calculated = selectedFood
     ? nutritionForQuantity(selectedFood, quantity)
     : { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0 };
 
-  const manualErrors = useMemo(() => {
+  // Audit B-05 : valeurs impossibles (plus de 1 000 kcal ou de 100 g de
+  // nutriment pour 100 g, plus de 5 000 g). Signalées dès la saisie : le bouton
+  // « Ajouter » se désactive, l'utilisateur doit voir pourquoi.
+  const manualLimitErrors = useMemo(() => {
     const errors: Partial<Record<keyof ManualFormState, string>> = {};
+    const quantityError = quantityTooHighMessage(manualForm.qty_grammes);
+    if (quantityError) errors.qty_grammes = quantityError;
+
+    // Valeurs de l'étiquette : pour 100 g ; sinon, pour la quantité indiquée
+    const grams = valuesBasis === 'per100' ? 100 : manualForm.qty_grammes;
+    if (!Number.isFinite(grams) || grams <= 0) return errors;
+    for (const field of NUTRIENT_FIELDS) {
+      const value = manualForm[field];
+      const tooHigh = Number.isFinite(value) ? nutrientTooHighMessage(field, value, grams) : null;
+      if (tooHigh) errors[field] = tooHigh;
+    }
+    return errors;
+  }, [manualForm, valuesBasis]);
+
+  const manualErrors = useMemo(() => {
+    const errors: Partial<Record<keyof ManualFormState, string>> = { ...manualLimitErrors };
 
     if (!manualForm.label.trim()) {
       errors.label = 'Le nom de l\'aliment est requis.';
@@ -131,15 +160,7 @@ export function AddEntryModal({ date, onClose, onAdd }: AddEntryModalProps) {
       errors.qty_grammes = 'La quantité doit être supérieure à 0.';
     }
 
-    const numericFields: Array<keyof Pick<ManualFormState, 'kcal' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g'>> = [
-      'kcal',
-      'protein_g',
-      'fat_g',
-      'carbs_g',
-      'fiber_g',
-    ];
-
-    for (const field of numericFields) {
+    for (const field of NUTRIENT_FIELDS) {
       if (!Number.isFinite(manualForm[field])) {
         errors[field] = 'Veuillez saisir un nombre.';
       } else if (manualForm[field] < 0) {
@@ -148,7 +169,7 @@ export function AddEntryModal({ date, onClose, onAdd }: AddEntryModalProps) {
     }
 
     return errors;
-  }, [manualForm]);
+  }, [manualForm, manualLimitErrors]);
 
   const isManualFormValid = Object.keys(manualErrors).length === 0;
 
@@ -531,8 +552,15 @@ export function AddEntryModal({ date, onClose, onAdd }: AddEntryModalProps) {
                 min="1"
                 step="1"
                 required
+                aria-invalid={Boolean(searchQuantityError)}
+                aria-describedby={searchQuantityError ? 'quantity-error' : undefined}
                 className="w-full px-3 py-2 field-input"
               />
+              {searchQuantityError && (
+                <p id="quantity-error" className="mt-1 text-sm text-danger-700">
+                  {searchQuantityError}
+                </p>
+              )}
               {/* Portions rapides : évite de taper la quantité */}
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Portions rapides">
                 {selectedFood.servingGrams && (
@@ -615,7 +643,7 @@ export function AddEntryModal({ date, onClose, onAdd }: AddEntryModalProps) {
     options?: { type?: 'text' | 'number'; min?: number; step?: string; required?: boolean },
   ) => {
     const error = manualErrors[field];
-    const showError = manualSubmitAttempted && Boolean(error);
+    const showError = Boolean(error) && (manualSubmitAttempted || field in manualLimitErrors);
 
     return (
       <div>
