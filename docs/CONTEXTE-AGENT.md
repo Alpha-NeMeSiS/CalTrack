@@ -342,7 +342,9 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
 - **B-14** : `send-reminders/sending.ts` (clés VAPID lues avant de réclamer
   les rappels, 10 s par envoi, 5 rappels à la fois). **Déployé le 05/12**
   (version 2 ; fichiers `index.ts`, `reminders.ts`, `sending.ts`,
-  `verify_jwt = false`, sans fichier de test). Pour redéployer : mêmes
+  `verify_jwt = false`, sans fichier de test). Premier passage de la tâche
+  planifiée (19 h 00 UTC) : réponse 200, aucun rappel dû, donc l'envoi
+  lui-même n'a pas encore tourné en production. Pour redéployer : mêmes
   fichiers et mêmes réglages. Deno n'est pas installé sur le PC : `index.ts`
   n'est pas vérifié par le typage.
 - **B-15** : `loadCiqual` mémorise la promesse du téléchargement (un seul
