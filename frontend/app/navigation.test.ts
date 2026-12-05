@@ -29,7 +29,7 @@ describe('navigation', () => {
 });
 
 describe('appInfo', () => {
-  it('lit la version de package.json : 2.4.0 (pesée du matin)', () => {
-    expect(APP_VERSION).toBe('2.4.0');
+  it('lit la version de package.json : 2.4.1 (correctifs de l’audit du 05/12)', () => {
+    expect(APP_VERSION).toBe('2.4.1');
   });
 });

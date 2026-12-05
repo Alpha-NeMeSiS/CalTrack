@@ -1,6 +1,6 @@
 # Contexte pour le prochain agent
 
-> Dernière mise à jour : **5 décembre 2026**. Version sur `main` : **2.4.0** (production vérifiée en 2.4.0 le 05/12).
+> Dernière mise à jour : **5 décembre 2026**. Version sur `main` : **2.4.0** (production vérifiée en 2.4.0 le 05/12). **2.4.1** prête sur `dev` (PR brouillon #74).
 > À tenir à jour à la fin de chaque session (section « État actuel » et « À faire »).
 
 Ce fichier résume tout ce qu'il faut savoir pour reprendre CalTrack : le projet,
@@ -233,6 +233,7 @@ docs/            ARCHITECTURE.md, design-system.md, emails.md, superpowers/ (spe
 | 2.2.3 | 28/11/2026 | Correctifs de l'audit complet (PR #63) : plancher calorique, photos privées, CSP, accessibilité des fenêtres, bundle découpé |
 | 2.3.0 | 28/11/2026 | Bouton « Détail » (kcal et macros par repas), journal du jour défilant, logo cliquable vers le journal du jour |
 | 2.4.0 | 28/11/2026 | Pesée du matin : moment de chaque pesée (colonne `weight_logs.moment`), seules les pesées de référence comptent dans le suivi |
+| 2.4.1 | 05/12/2026 | Correctifs du deuxième audit (PR #73 et #74) : B-01 à B-08, B-10 à B-15, B-17, B-18 (en ligne à la fusion de la PR #74) |
 
 Autres changements sans version :
 - réorganisation en `frontend/` et `backend/` et `docs/ARCHITECTURE.md` (PR #56 à #58) ;
@@ -244,10 +245,14 @@ Le détail est dans `CHANGELOG.md`.
 
 - `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). La
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
+- **2.4.1 prête sur `dev`** (PR brouillon #74) : version, CHANGELOG, notes
+  « Quoi de neuf ? », test de version et README. L'utilisateur a accepté le
+  déploiement payant le 05/12 : il partira quand il fusionnera la PR #74.
+  Après la fusion, vérifier que la production sert bien la 2.4.1.
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01 à B-08, B-10 à B-15, B-17 et B-18
   corrigés le 05/12** (PR #73, fusionnée dans `main` le 05/12 ; pas encore
-  en ligne sur Netlify : il faut passer la version à 2.4.1). Restent B-09
+  en ligne sur Netlify avant la 2.4.1, PR #74). Restent B-09
   (réglage Supabase, par l'utilisateur) et B-16 (avec la 2.5.0). Migrations de B-01,
   B-05/B-06, B-10 et B-13 appliquées en production (05/12), ainsi que la
   version 2 de l'Edge Function `send-reminders` (B-14). Voir § 8.
@@ -357,10 +362,9 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
 
 Suite : la PR #73 (fusionnée le 05/12) contient tous les correctifs de
 l'audit sauf B-09 et B-16. Ses migrations et l'Edge Function sont en
-production ; le site Netlify reste en 2.4.0 tant que la version n'est pas
-passée à 2.4.1 (CHANGELOG, `releaseNotes.ts`, `navigation.test.ts`,
-`package.json` ; déploiement payant : avec l'accord de l'utilisateur). B-09
-est à faire par l'utilisateur dans Supabase.
+production. La PR brouillon #74 passe la version à 2.4.1 (déploiement
+payant accepté par l'utilisateur le 05/12) : le site Netlify reste en 2.4.0
+jusqu'à sa fusion. B-09 est à faire par l'utilisateur dans Supabase.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
 

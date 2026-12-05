@@ -13,6 +13,17 @@ export interface ReleaseNote {
 
 export const RELEASES: readonly ReleaseNote[] = [
   {
+    version: '2.4.1',
+    date: '2026-12-05',
+    items: [
+      'Les aliments très riches, comme l’huile (900 kcal pour 100 g), s’enregistrent de nouveau en favori et dans vos recettes.',
+      'Rouverte le lendemain, l’application affiche le journal du nouveau jour, et plus celui de la veille.',
+      'Après une mise à jour de CalTrack, l’application se recharge toute seule au lieu d’afficher une erreur.',
+      'Rappels : la pesée et le journal réglés à la même heure arrivent ensemble.',
+      'Plus de confidentialité : les polices sont servies par CalTrack, et plus par Google. En cas d’erreur, un rapport anonyme nous aide à la corriger.',
+    ],
+  },
+  {
     version: '2.4.0',
     date: '2026-11-28',
     items: [

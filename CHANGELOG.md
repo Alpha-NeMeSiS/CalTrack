@@ -9,6 +9,44 @@ Toutes les évolutions notables de CalTrack. Les numéros suivent le
 
 La version affichée dans l'app (pied de page, page « À propos ») est lue dans `package.json`.
 
+## [2.4.1] — 5 décembre 2026
+
+Correctifs du deuxième audit complet ([`docs/AUDIT-2026-12-05.md`](docs/AUDIT-2026-12-05.md)) : tous les points sauf B-09 (réglage Supabase) et B-16 (prévu avec la 2.5.0).
+
+### Corrections
+
+- **Aliments très riches** (B-01) : favoris et ingrédients de recette acceptent jusqu'à 1 000 kcal/100 g (l'huile de tournesol est à 901 dans Ciqual et était refusée par la base).
+- **Changement de jour** (B-02) : au retour sur l'application (`visibilitychange`, `focus`), le journal qui montrait « aujourd'hui » passe au nouveau jour ; une date choisie à la main ne bouge pas.
+- **Après une mise en ligne** (B-03) : un écran chargé à la demande introuvable recharge la page une fois (`staleBuild.ts`, pas de boucle), et le garde-fou affiche « Une nouvelle version de CalTrack est disponible ».
+- **Cache hors ligne** (B-04) : le service worker est enregistré avec la version (`/sw.js?v=…`), donc la purge du cache tourne à chaque mise en ligne ; elle garde les fichiers des écrans chargés à la demande.
+- **Limites des valeurs** (B-05) : au plus 1 000 kcal pour 100 g et 5 000 g par quantité, avec un message dès la saisie ; un produit Open Food Facts aux valeurs impossibles est traité comme sans valeurs. Règles réunies dans `nutritionLimits.ts`.
+- **Recherche Open Food Facts** (B-07, B-11) : 6 s au plus par recherche (tous essais compris), plus de nouvel essai sur un refus 429, et aucun appel quand la saisie n'a aucun mot utilisable.
+- **Base Ciqual** (B-15) : un échec de téléchargement n'est plus mémorisé (la recherche suivante réessaie) et deux recherches rapides ne téléchargent le fichier qu'une fois.
+- **Rappels** (B-13, B-14) : pesée et journal dus au même passage partent ensemble ; l'Edge Function lit les clés avant de réclamer les rappels, limite chaque envoi à 10 s et envoie 5 rappels à la fois.
+
+### Confidentialité et sécurité
+
+- **Polices** (B-08) : Inter et Bangers sont servies par CalTrack (`@fontsource`) ; plus aucune requête vers Google Fonts, et la politique de sécurité (CSP) ne l'autorise plus.
+- **Rapports d'erreur anonymes** (B-10) : quand le garde-fou affiche une erreur en production, un rapport sans identité (version, message, pile d'appels, navigateur) est enregistré, 30 par heure au plus, conservé 30 jours. Mentionné dans « À propos ».
+- **Aliments publics** (B-06) : un utilisateur ne peut plus publier un aliment visible par tous.
+- **Open Food Facts** (B-17) : l'en-tête envoyé donne l'adresse réelle de CalTrack.
+
+### Base de données
+
+Migrations appliquées en production le 5 décembre :
+
+- `20261205132300_nutrition_limits` : 1 000 kcal/100 g pour les favoris et les ingrédients de recette (B-01) ;
+- `20261205141520_foods_limits_and_public` : limites des aliments personnels, un aliment public n'a pas de propriétaire (B-05, B-06) ;
+- `20261205150240_client_errors` : table `client_errors`, en écriture seule (B-10) ;
+- `20261205152102_claim_both_reminders` : `claim_due_reminders` marque les deux rappels dans un seul `UPDATE` (B-13).
+
+Edge Function `send-reminders` déployée en version 2 (B-14).
+
+### Technique
+
+- **Dépendances** (B-12) : mises à jour compatibles (supabase-js 2.120, vite 5.4.21, typescript 5.9…), 0 alerte `npm audit` en production. Supabase a son propre fichier JS (`manualChunks`), qui reste en cache d'une version à l'autre.
+- Petites incohérences corrigées (B-18) ; noms de fichiers distincts à la casse près (`fileNames.test.ts`), pour que les vérifications passent aussi sous Windows.
+
 ## [2.4.0] — 28 novembre 2026
 
 ### Nouveautés
