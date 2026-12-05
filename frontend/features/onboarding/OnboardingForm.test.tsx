@@ -193,6 +193,28 @@ describe('OnboardingForm : création du compte', () => {
   });
 });
 
+// Audit B-18 : `user.email!` supposait l'adresse toujours présente. La colonne
+// profiles.email est obligatoire : sans adresse, la base refuserait le profil.
+it('OnboardingForm : message clair si le compte n’a pas d’adresse email', async () => {
+  const account = authValue.user as { id: string; email?: string };
+  const email = account.email;
+  delete account.email;
+  try {
+    render(<OnboardingForm />);
+    const user = await fillStepOne();
+    await user.click(screen.getByRole('button', { name: 'Suivant' }));
+    await user.click(screen.getByRole('button', { name: 'Commencer' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Adresse email du compte introuvable. Déconnectez-vous, puis reconnectez-vous.'
+    );
+    expect(supabaseMock.callsFor('profiles', 'upsert')).toHaveLength(0);
+    expect(refreshProfile).not.toHaveBeenCalled();
+  } finally {
+    account.email = email;
+  }
+});
+
 describe('OnboardingForm : objectif de perte de poids', () => {
   /** Étape 1 valide, puis choix de « Perte de poids » à l'étape 2. */
   async function reachLossStep() {
