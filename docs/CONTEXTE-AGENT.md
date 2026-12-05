@@ -1,6 +1,6 @@
 # Contexte pour le prochain agent
 
-> Dernière mise à jour : **29 novembre 2026**. Version sur `main` : **2.4.0** (passage de la production non vérifié).
+> Dernière mise à jour : **5 décembre 2026**. Version sur `main` : **2.4.0** (production vérifiée en 2.4.0 le 05/12).
 > À tenir à jour à la fin de chaque session (section « État actuel » et « À faire »).
 
 Ce fichier résume tout ce qu'il faut savoir pour reprendre CalTrack : le projet,
@@ -84,6 +84,10 @@ npm run test:a11y -- --trace off
 Dans un conteneur neuf (session cloud) : `service postgresql start`, puis
 `su postgres -c "psql -c \"ALTER USER postgres PASSWORD 'postgres'\""`, puis
 `PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres npm run test:db`.
+Sur le PC Windows (pas de `psql`), depuis Git Bash, avec Docker Desktop lancé :
+`MSYS_NO_PATHCONV=1 docker run -d --name caltrack-testdb -e POSTGRES_PASSWORD=postgres -v "C:/Users/User/Dev/CalTrack:/repo:ro" postgres:17`,
+puis `MSYS_NO_PATHCONV=1 docker exec -e PGHOST=localhost -e PGUSER=postgres -e PGPASSWORD=postgres caltrack-testdb bash /repo/scripts/test-db.sh`,
+et `docker rm -f caltrack-testdb` à la fin.
 
 ## 3. Règles à ne jamais enfreindre
 
@@ -233,11 +237,14 @@ Autres changements sans version :
 
 Le détail est dans `CHANGELOG.md`.
 
-## 7. État actuel (29/11/2026)
+## 7. État actuel (05/12/2026)
 
-- `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). Le
-  passage de la production en 2.4.0 n'a pas été vérifié dans la session du
-  29/11.
+- `main` est en version **2.4.0** (pesée du matin, PR #66 fusionnée). La
+  production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
+- **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
+  18 points (`B-01` à `B-18`). **B-01, B-02 et B-03 corrigés le 05/12** sur
+  `dev` (PR brouillon) ; la migration de B-01 n'est pas encore appliquée en
+  production. Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -260,11 +267,36 @@ Le détail est dans `CHANGELOG.md`.
   dans les 14 jours précédents. Une pesée par jour : une pesée « plus tard »
   avec un autre poids ne remplace pas celle du matin (refus dans la carte) ;
   avec le même poids ou sans poids saisi, elle corrige le moment.
-- Tests : 96 fichiers et 1021 tests Vitest, 64 tests Playwright, 173 vérifications
-  SQL, tous verts en CI (Linux, Node 22). Sur le PC Windows de l'utilisateur,
+- Tests : 98 fichiers et 1038 tests Vitest, 68 tests Playwright, 177 vérifications
+  SQL, tous verts sur le PC le 05/12 (et en CI jusqu'à 2.4.0) (Linux, Node 22). Sur le PC Windows de l'utilisateur,
   voir § 9 « Vérifications sur le PC Windows ».
 
 ## 8. À faire
+
+### Audit du 05/12/2026 : correctifs à appliquer (priorité)
+
+Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
+
+**Faits le 05/12 (PR brouillon `dev` → `main`)** : les trois points importants.
+
+- **B-01** : migration `…_nutrition_limits.sql` (limite 1 000 kcal/100 g sur
+  `favorite_foods` et `recipe_ingredients`) et constantes communes
+  `frontend/features/foods/nutritionLimits.ts`. **Reste à faire** : appliquer
+  la migration en production (`apply_migration`), lire la version enregistrée
+  (`list_migrations`), renommer le fichier et la ligne du README avec cette
+  version. Le fichier porte pour l'instant un nom provisoire
+  (`20261205130000`). Les formulaires n'utilisent pas encore ces constantes :
+  c'est B-05.
+- **B-02** : `App.tsx` suit le changement de jour (`visibilitychange`,
+  `focus`) ; une date choisie à la main reste.
+- **B-03** : `frontend/app/staleBuild.ts` (branché dans `main.tsx`) recharge
+  une fois sur `vite:preloadError`, une minute au moins entre deux
+  rechargements ; `AppErrorBoundary` annonce une nouvelle version (voir § 9
+  pour `preventDefault`).
+
+Ordre conseillé pour la suite : une version **2.4.1** avec B-01, B-02, B-03, B-05, B-06,
+B-11, B-15, B-17, B-18 ; puis B-04 (service worker) et B-07 (proxy) ; B-09
+est à faire par l'utilisateur dans Supabase.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
 
@@ -389,10 +421,13 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   (`netlify-observability-extension`, qui injecte une edge function au build)
   en dépend. Son retrait pendant l'audit a fait échouer la prévisualisation
   (PR #63) ; elle a été restaurée.
-- Le build signale un gros bundle (avertissement Vite `chunkSizeWarningLimit`).
-  On pourrait découper avec des `import()` dynamiques.
-- La section « Fonctionnalités » du README cite une liste de tables incomplète
-  (pas de recettes, eau, pesées…). À rafraîchir à l'occasion.
+- Le découpage du bundle (A-12, `React.lazy`) a supprimé l'avertissement
+  « gros bundle », mais il a deux effets de bord relevés le 05/12 : B-03
+  (fichiers d'une ancienne version introuvables, corrigé par
+  `frontend/app/staleBuild.ts`) et B-04 (la purge du service
+  worker supprimerait aussi les écrans différés).
+- **Purge du service worker** : `activate` ne se déclenche que si le contenu
+  de `public/sw.js` change, ce qui n'arrive pas à une mise en ligne (B-04).
 - La recherche Open Food Facts dépend d'un service qui a déjà changé sans
   prévenir. Si l'utilisateur signale « je ne trouve plus un produit par son
   nom », relire le § 5.
@@ -479,6 +514,12 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
   lance le script, puis `Stop-Process` sur son `conhost.exe`.
 - Un test de la carte Eau affiche une erreur « réseau » dans la console :
   elle est **attendue**, ce n'est pas un échec.
+- **`vite:preloadError` : ne pas appeler `event.preventDefault()`** pour
+  recharger la page (B-03). Vite renvoie alors un module vide, `React.lazy`
+  plante sur `undefined.default` et le garde-fou affiche « Une erreur est
+  survenue » le temps du rechargement. Vu par `e2e/stale-build.spec.ts`, qui
+  surveille ce message avec un `MutationObserver` (note gardée en
+  `sessionStorage` pour survivre au rechargement).
 
 ## 10. Documents utiles
 
@@ -487,6 +528,7 @@ Ce backlog est à confirmer avec l'utilisateur avant de lancer quoi que ce soit.
 | `README.md` | Installation, variables d'environnement, tests, fonctionnalités, déploiement |
 | `docs/ARCHITECTURE.md` | Dossiers, « où trouver quoi », trajet d'une donnée, ajouter une fonctionnalité |
 | `docs/AUDIT-2026-11-27.md` | Audit complet du code : 30 problèmes et leur correctif, par priorité |
+| `docs/AUDIT-2026-12-05.md` | Deuxième audit complet : 18 problèmes (B-01 à B-18), B-01 à B-03 corrigés le 05/12 |
 | `docs/design-system.md` | Couleurs par rôle, composants, règles de contraste |
 | `docs/emails.md` | Emails Supabase Auth, SMTP, modèles français |
 | `docs/superpowers/specs/` | Specs : UI phase 2, recettes, eau, À propos, Guide, ajouts à la suite, nouveautés, produit similaire |

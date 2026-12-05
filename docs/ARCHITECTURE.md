@@ -108,6 +108,8 @@ Une fonctionnalité peut importer un fichier d'une autre, par exemple `journal/`
 | Changer une couleur ou un style commun | `tailwind.config.js`, `theme.palette.js`, `frontend/app/index.css`, et [design-system.md](design-system.md) |
 | Écrire les notes d'une nouvelle version | `frontend/features/whats-new/releaseNotes.ts`, `CHANGELOG.md`, `package.json` |
 | Modifier un email (inscription, mot de passe) | `backend/supabase/templates/` et [emails.md](emails.md) |
+| Changer une limite nutritionnelle (kcal, grammes pour 100 g) | `frontend/features/foods/nutritionLimits.ts` **et** une migration avec la même valeur (un test compare les deux) |
+| Modifier l'écran d'erreur ou le rechargement après une mise en ligne | `frontend/app/AppErrorBoundary.tsx` et `frontend/app/staleBuild.ts` |
 
 ## Le trajet d'une donnée : « + 250 ml » d'eau
 
