@@ -33,7 +33,11 @@ const findTokenIndex = (normalized: string, token: string): number => {
   return wildcardIndexOf(normalized, token);
 };
 
-let cache: NormalizedFood[] | null = null;
+// Audit B-15 : on mémorise la promesse du téléchargement, pas son résultat.
+// Deux recherches rapides partagent ainsi un seul téléchargement (586 ko), et
+// un échec n'est pas mémorisé : la recherche suivante réessaie. Auparavant, une
+// réponse en erreur laissait une liste vide pour toute la session.
+let loading: Promise<NormalizedFood[]> | null = null;
 let searchIndex: { food: NormalizedFood; normalized: string }[] | null = null;
 
 const buildSearchIndex = (foods: NormalizedFood[]) =>
@@ -66,32 +70,48 @@ const normalize = (row: CiqualRow): NormalizedFood => ({
   fiber_g: Number(row.fiber_g) || 0,
 });
 
-// Chargement + cache mémoire
-export async function loadCiqual(): Promise<NormalizedFood[]> {
-  if (cache) return cache;
+/** Télécharge la base ; null si le serveur répond en erreur */
+async function downloadCiqual(): Promise<NormalizedFood[] | null> {
   const res = await fetch('/data/ciqual-min.json', { cache: 'force-cache' });
-  if (!res.ok) return (cache = []);
+  if (!res.ok) return null;
 
   const text = await res.text();
   const cleaned = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const rows = JSON.parse(cleaned);
 
-  cache = Array.isArray(rows) ? rows.map(normalize) : [];
-  searchIndex = buildSearchIndex(cache);
-  return cache;
+  const foods = Array.isArray(rows) ? rows.map(normalize) : [];
+  searchIndex = buildSearchIndex(foods);
+  return foods;
+}
+
+// Chargement + cache mémoire. En cas d'échec (réponse en erreur, coupure
+// réseau), la promesse est oubliée : la recherche suivante réessaie. Les
+// rappels de then() s'exécutent toujours après cette affectation.
+export function loadCiqual(): Promise<NormalizedFood[]> {
+  loading ??= downloadCiqual().then(
+    (foods) => {
+      if (foods) return foods;
+      loading = null;
+      return [];
+    },
+    (error: unknown) => {
+      loading = null;
+      throw error;
+    },
+  );
+  return loading;
 }
 
 export async function searchCiqual(q: string): Promise<NormalizedFood[]> {
   if (!q || q.trim().length < 2) return [];
   const foods = await loadCiqual();
-  if (!searchIndex) {
-    searchIndex = buildSearchIndex(foods);
-  }
+  // Index construit au téléchargement ; liste vide après un échec (non mémorisée)
+  const index = searchIndex ?? buildSearchIndex(foods);
 
   const tokens = foldSearchText(q.trim()).split(' ').filter(Boolean);
   if (tokens.length === 0) return [];
 
-  const scored = searchIndex
+  const scored = index
     .map(({ food, normalized }) => {
       let score = 0;
 
