@@ -185,8 +185,18 @@ describe('fonction Netlify off-search (proxy Open Food Facts)', () => {
       expect(sent).toContain(' AND ');
     });
 
-    it('garde la saisie si elle ne contient que des petits mots', async () => {
-      expect(await sentQuery('de la')).toBe('de la');
+    // Audit B-11 : la saisie partait auparavant telle quelle vers l'index quand
+    // aucun mot n'était utilisable (« a:(b) » : syntaxe de l'index non nettoyée).
+    it('ne cherche rien si la saisie ne contient que des petits mots ou des signes', async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+
+      for (const q of ['de la', 'a:(b)', 'à la ( ) :']) {
+        const response = await handler({ queryStringParameters: { q } });
+        expect(response.statusCode).toBe(200);
+        expect(JSON.parse(response.body)).toEqual({ products: [] });
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
     });
   });
 
