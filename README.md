@@ -172,7 +172,7 @@ Les migrations SQL se trouvent dans `backend/supabase/migrations/`. Elles sont *
 | `20261205132300` | Audit B-01 : limite à 1 000 kcal/100 g pour les favoris et les ingrédients de recette (l'huile de tournesol est à 901 dans Ciqual) |
 | `20261205141520` | Audit B-05 et B-06 : aliments personnels limités à 1 000 kcal et 100 g par nutriment pour 100 g ; un aliment public n'a pas de propriétaire |
 | `20261205150240` | Audit B-10 : rapports d'erreur anonymes (`client_errors`) : écriture seule, 30 par heure au plus, conservés 30 jours |
-| `20261205180000` | Audit B-13 : `claim_due_reminders` marque pesée et journal dans un seul `UPDATE` (les deux rappels partent au même passage) (**pas encore appliquée en production** ; le fichier prendra la version enregistrée par Supabase) |
+| `20261205152102` | Audit B-13 : `claim_due_reminders` marque pesée et journal dans un seul `UPDATE` (les deux rappels partent au même passage) |
 
 Rejouer toutes les migrations sur une base vierge donne un schéma identique à la production (vérifié par empreinte des colonnes, contraintes, index, politiques RLS et buckets).
 

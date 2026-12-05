@@ -246,11 +246,11 @@ Le détail est dans `CHANGELOG.md`.
   production est bien en 2.4.0 (vérifié le 05/12 dans le fichier JS servi).
 - **Deuxième audit complet le 05/12** : [`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md),
   18 points (`B-01` à `B-18`). **B-01 à B-08, B-10 à B-15, B-17 et B-18
-  corrigés le 05/12** sur `dev` (PR brouillon #73). Restent B-09 (réglage
-  Supabase, par l'utilisateur) et B-16 (avec la 2.5.0). Migrations de B-01,
-  B-05/B-06, B-10 appliquées en production (05/12) ; **celle de B-13 et le
-  déploiement de l'Edge Function `send-reminders` (B-14) attendent l'accord
-  de l'utilisateur**. Voir § 8.
+  corrigés le 05/12** (PR #73, fusionnée dans `main` le 05/12 ; pas encore
+  en ligne sur Netlify : il faut passer la version à 2.4.1). Restent B-09
+  (réglage Supabase, par l'utilisateur) et B-16 (avec la 2.5.0). Migrations de B-01,
+  B-05/B-06, B-10 et B-13 appliquées en production (05/12), ainsi que la
+  version 2 de l'Edge Function `send-reminders` (B-14). Voir § 8.
 - Outil local **graphify** (`docker/graphify/`) fusionné (PR #67, consigne
   sur le mot de passe PR #68) et en marche sur le PC de l'utilisateur (Docker
   Desktop sous Windows). Le 29/11, la clé enregistrée dans Claude Code a été
@@ -284,7 +284,7 @@ Le détail est dans `CHANGELOG.md`.
 
 Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2026-12-05.md)**.
 
-**Faits le 05/12 (PR brouillon #73, `dev` → `main`)** : B-01 à B-08, B-10 à B-15, B-17, B-18.
+**Faits le 05/12 (PR #73, `dev` → `main`, fusionnée le 05/12)** : B-01 à B-08, B-10 à B-15, B-17, B-18.
 
 - **B-01** : migration `20261205132300_nutrition_limits.sql` (limite
   1 000 kcal/100 g sur `favorite_foods` et `recipe_ingredients`), **appliquée
@@ -336,14 +336,15 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   (`manualChunks`, `vite.config.ts`). Les 8 alertes restantes (développement)
   demandent vitest 5 et vite 8 (A-21).
 - **B-13** : `claim_due_reminders` marque pesée et journal dans un seul
-  `UPDATE` (migration `20261205180000_claim_both_reminders.sql`, **pas encore
-  appliquée en production** : avec l'accord de l'utilisateur, l'appliquer
-  puis renommer le fichier et la ligne du README).
+  `UPDATE` (migration `20261205152102_claim_both_reminders.sql`, appliquée en
+  production le 05/12 ; droits inchangés, vérifiés). Les passages de la
+  tâche planifiée qui ont suivi ont tous répondu 200.
 - **B-14** : `send-reminders/sending.ts` (clés VAPID lues avant de réclamer
-  les rappels, 10 s par envoi, 5 rappels à la fois). **Pas encore déployé** :
-  avec l'accord de l'utilisateur, déployer `send-reminders` (fichiers
-  `index.ts`, `reminders.ts`, `sending.ts`, `verify_jwt = false`). Deno n'est
-  pas installé sur le PC : `index.ts` n'est pas vérifié par le typage.
+  les rappels, 10 s par envoi, 5 rappels à la fois). **Déployé le 05/12**
+  (version 2 ; fichiers `index.ts`, `reminders.ts`, `sending.ts`,
+  `verify_jwt = false`, sans fichier de test). Pour redéployer : mêmes
+  fichiers et mêmes réglages. Deno n'est pas installé sur le PC : `index.ts`
+  n'est pas vérifié par le typage.
 - **B-15** : `loadCiqual` mémorise la promesse du téléchargement (un seul
   téléchargement pour deux recherches rapides) et l'oublie en cas d'échec.
 - **B-17** : `OFF_USER_AGENT` = `CalTrack/2.4 (+https://caltrack-ap.netlify.app)`,
@@ -352,11 +353,12 @@ Détail, preuves et tests à écrire dans **[`docs/AUDIT-2026-12-05.md`](AUDIT-2
   `user.email!` dans l'onboarding. Index jamais utilisés : à réexaminer plus
   tard (A-30).
 
-Suite : la PR #73 contient tous les correctifs de l'audit sauf B-09 et B-16.
-Avant la fusion : appliquer la migration B-13 et déployer l'Edge Function
-(B-14), avec l'accord de l'utilisateur. Puis fusionner et passer la version à
-2.4.1 (déploiement payant : avec l'accord de l'utilisateur). B-09 est à faire
-par l'utilisateur dans Supabase.
+Suite : la PR #73 (fusionnée le 05/12) contient tous les correctifs de
+l'audit sauf B-09 et B-16. Ses migrations et l'Edge Function sont en
+production ; le site Netlify reste en 2.4.0 tant que la version n'est pas
+passée à 2.4.1 (CHANGELOG, `releaseNotes.ts`, `navigation.test.ts`,
+`package.json` ; déploiement payant : avec l'accord de l'utilisateur). B-09
+est à faire par l'utilisateur dans Supabase.
 
 ### Prochaine fonctionnalité : « Copier un repas d'un autre jour » (2.5.0)
 
